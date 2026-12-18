@@ -10,6 +10,7 @@ import mimetypes
 import os
 from datetime import timedelta
 from pathlib import Path
+import dj_database_url
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -32,10 +33,11 @@ SECRET_KEY = os.environ.get(
 )
 DEBUG = env_bool("DJANGO_DEBUG", True)
 
-ALLOWED_HOSTS = env_list(
-    "DJANGO_ALLOWED_HOSTS",
-    "localhost,127.0.0.1,[::1]",
-)
+ALLOWED_HOSTS = ['*']  # Render assigns a dynamic .onrender.com subdomain
+RENDER_EXTERNAL_HOSTNAME = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
+if RENDER_EXTERNAL_HOSTNAME:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+
 if DEBUG and "testserver" not in ALLOWED_HOSTS:
     ALLOWED_HOSTS.append("testserver")
 
@@ -55,6 +57,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     "corsheaders.middleware.CorsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",
@@ -90,7 +93,18 @@ ASGI_APPLICATION = "Kstore.asgi.application"
 
 # MySQL is the supported production database. Override every value through the
 # environment in deployment; the defaults target a local development server.
-DATABASES = {
+DATABASE_URL = os.environ.get('DATABASE_URL')
+if DATABASE_URL:
+    DATABASES = {
+        'default': dj_database_url.config(
+            default=DATABASE_URL,
+            conn_max_age=600,
+            engine='django.db.backends.mysql'
+        )
+    }
+else:
+    # Local fallback
+    DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.mysql",
         "NAME": os.environ.get("DB_NAME", "kstore_db"),
@@ -106,6 +120,7 @@ DATABASES = {
         "CONN_HEALTH_CHECKS": True,
     }
 }
+
 
 AUTH_USER_MODEL = "accounts.CustomUser"
 
@@ -137,6 +152,7 @@ mimetypes.add_type("image/webp", ".webp")
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_DIRS = [BASE_DIR / "static"]
+STATICFILES_STORAGE = 'whitenoise.storage.CompressedStaticFilesStorage'
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 TEST_MEDIA_URL = "/test-media/"
@@ -229,13 +245,9 @@ CORS_ALLOWED_ORIGINS = env_list(
 )
 CORS_ALLOW_CREDENTIALS = True
 
-CSRF_TRUSTED_ORIGINS = env_list(
-    "CSRF_TRUSTED_ORIGINS",
-    (
-        "http://localhost:3000,http://127.0.0.1:3000,"
-        "http://localhost:8000,http://127.0.0.1:8000"
-    ),
-)
+CSRF_TRUSTED_ORIGINS = [
+    'https://*.onrender.com',
+]
 
 USE_X_FORWARDED_HOST = env_bool("USE_X_FORWARDED_HOST", False)
 
