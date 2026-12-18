@@ -1,0 +1,10 @@
+{
+  "name": "kstore-theme",
+  "private": true,
+  "scripts": {
+    "build:css": "tailwindcss -i ./frontend/theme.css -o ./store/static/store/theme.css"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.19"
+  }
+}

@@ -1,0 +1,220 @@
+{% load static %}<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="x-apple-disable-message-reformatting">
+  <meta name="color-scheme" content="light">
+  <meta name="supported-color-schemes" content="light">
+  <title>تأكيد طلبك وفاتورة الشراء #{{ order.order_number }} • مصنع وربة للأعمال الخشبية</title>
+  <style>
+    @font-face {
+      font-family: "ThmanyahSerifDisplay";
+      src: url("{% static 'fonts/thmanyahserifdisplay-Bold.woff2' %}") format("woff2"),
+           url("{% static 'fonts/thmanyahserifdisplay-Bold.otf' %}") format("opentype");
+      font-style: normal;
+      font-weight: 700;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "NaskhArabic";
+      src: url("{% static 'fonts/naskh-arabic.ttf' %}") format("truetype");
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "NaskhArabic";
+      src: url("{% static 'fonts/naskh-arabic-bold.ttf' %}") format("truetype");
+      font-style: normal;
+      font-weight: 700;
+      font-display: swap;
+    }
+    @media only screen and (max-width: 620px) {
+      .email-shell { width: 100% !important; }
+      .email-pad { padding: 18px 16px !important; }
+      .stack-cell { display: block !important; width: 100% !important; box-sizing: border-box !important; }
+      .stack-gap { height: 10px !important; }
+      .h1 { font-size: 24px !important; line-height: 1.4 !important; }
+      .total-value { font-size: 24px !important; }
+      .hide-mobile { display: none !important; }
+    }
+  </style>
+</head>
+<body dir="rtl" style="margin:0;padding:0;background-color:#f6f1ea;color:#1a120c;font-family:'NaskhArabic','Cairo',Tahoma,Arial,sans-serif;direction:rtl;text-align:right;-webkit-text-size-adjust:100%;">
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">
+    تم تأكيد طلبك رقم {{ order.order_number }} — المبلغ الإجمالي {{ order.total_price|floatformat:3 }} د.ك. شكراً لثقتكم بمصنع وربة للأعمال الخشبية.
+  </div>
+
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%;background-color:#f6f1ea;margin:0;padding:0;direction:rtl;">
+    <tr>
+      <td align="center" style="padding:24px 12px;">
+        <table role="presentation" class="email-shell" width="640" cellspacing="0" cellpadding="0" border="0" style="width:640px;max-width:640px;background-color:#fcfaf7;border:1px solid #e6d8c8;border-radius:18px;overflow:hidden;direction:rtl;">
+
+          <!-- Header -->
+          <tr>
+            <td style="background-color:#0e0906;padding:30px 28px;text-align:right;border-bottom:4px solid #c68a4c;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                <tr>
+                  <td style="vertical-align:middle;">
+                    <p style="margin:0 0 6px;color:#c68a4c;font-family:'Cairo',Tahoma,Arial,sans-serif;font-size:12px;font-weight:700;letter-spacing:1px;">مصنع وربة · للأعمال الخشبية</p>
+                    <h1 class="h1" style="margin:0;color:#fbf8f5;font-family:'ThmanyahSerifDisplay','Cairo',Georgia,serif;font-size:30px;font-weight:700;line-height:1.35;">تم تأكيد طلبك بنجاح!</h1>
+                    <p style="margin:8px 0 0;color:#d9c3ab;font-size:14px;line-height:1.8;">شكراً لاختياركم مصنع وربة للأعمال الخشبية. هذه فاتورة طلبكم ونسعد بخدمتكم.</p>
+                  </td>
+                  <td width="70" align="left" style="vertical-align:middle;padding-right:12px;">
+                    <div style="width:56px;height:56px;border:1px solid #c68a4c;border-radius:50%;text-align:center;line-height:56px;color:#e5b869;font-family:'ThmanyahSerifDisplay','Cairo',serif;font-size:24px;font-weight:700;">و</div>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Order summary -->
+          <tr>
+            <td class="email-pad" style="padding:26px 28px 10px 28px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#ffffff;border:1px solid #eadfd2;border-radius:14px;">
+                <tr>
+                  <td class="stack-cell" style="padding:16px 18px;border-bottom:1px solid #f0e7dc;">
+                    <p style="margin:0;color:#6e5849;font-size:12px;">رقم الطلب</p>
+                    <p style="margin:4px 0 0;color:#8c5e34;font-size:17px;font-weight:700;direction:ltr;text-align:right;font-family:'Cairo',Tahoma,Arial,sans-serif;">{{ order.order_number }}</p>
+                  </td>
+                  <td class="stack-cell" style="padding:16px 18px;border-bottom:1px solid #f0e7dc;">
+                    <p style="margin:0;color:#6e5849;font-size:12px;">تاريخ الطلب</p>
+                    <p style="margin:4px 0 0;color:#1a120c;font-size:15px;font-weight:700;">{{ order.created_at|date:"Y/m/d" }} — {{ order.created_at|date:"H:i" }}</p>
+                  </td>
+                  <td class="stack-cell" style="padding:16px 18px;border-bottom:1px solid #f0e7dc;">
+                    <p style="margin:0;color:#6e5849;font-size:12px;">حالة الدفع</p>
+                    {% if order.payment_status == 'paid' %}
+                      <p style="margin:6px 0 0;"><span style="display:inline-block;background-color:#d6ece3;color:#195e51;border:1px solid #a8d5c7;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:700;">تم الدفع إلكترونياً{% if order.transaction_id %} · {{ order.transaction_id }}{% endif %}</span></p>
+                    {% elif order.payment_status == 'failed' %}
+                      <p style="margin:6px 0 0;"><span style="display:inline-block;background-color:#f6d9d2;color:#892f2c;border:1px solid #e3b0a6;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:700;">فشلت عملية الدفع</span></p>
+                    {% elif order.payment_method == 'cod' %}
+                      <p style="margin:6px 0 0;"><span style="display:inline-block;background-color:#f0dcc0;color:#753f15;border:1px solid #dfbf96;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:700;">الدفع عند الاستلام</span></p>
+                    {% else %}
+                      <p style="margin:6px 0 0;"><span style="display:inline-block;background-color:#f0dcc0;color:#753f15;border:1px solid #dfbf96;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:700;">بانتظار إتمام الدفع</span></p>
+                    {% endif %}
+                  </td>
+                </tr>
+                <tr>
+                  <td colspan="3" style="padding:14px 18px;">
+                    <p style="margin:0;color:#6e5849;font-size:12px;">طريقة الدفع</p>
+                    <p style="margin:4px 0 0;color:#1a120c;font-size:14px;font-weight:700;">{{ order.get_payment_method_display }}</p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Itemized table -->
+          <tr>
+            <td class="email-pad" style="padding:18px 28px 6px 28px;">
+              <h2 style="margin:0 0 10px;color:#1a120c;font-family:'ThmanyahSerifDisplay','Cairo',Georgia,serif;font-size:20px;font-weight:700;line-height:1.4;">تفاصيل القطع الخشبية</h2>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%;border-collapse:collapse;background-color:#ffffff;border:1px solid #eadfd2;border-radius:12px;overflow:hidden;">
+                <thead>
+                  <tr style="background-color:#f3eee7;">
+                    <th align="right" style="padding:10px 12px;color:#5f4633;font-size:12px;font-weight:700;border-bottom:1px solid #e6d8c8;text-align:right;">القطعة والتخصيص</th>
+                    <th align="center" style="padding:10px 8px;color:#5f4633;font-size:12px;font-weight:700;border-bottom:1px solid #e6d8c8;text-align:center;white-space:nowrap;">سعر الوحدة</th>
+                    <th align="center" style="padding:10px 8px;color:#5f4633;font-size:12px;font-weight:700;border-bottom:1px solid #e6d8c8;text-align:center;white-space:nowrap;">الكمية</th>
+                    <th align="left" style="padding:10px 12px;color:#5f4633;font-size:12px;font-weight:700;border-bottom:1px solid #e6d8c8;text-align:left;white-space:nowrap;">الإجمالي</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for item in items %}
+                    <tr>
+                      <td style="padding:12px;border-bottom:1px solid #f0e7dc;vertical-align:top;">
+                        <p style="margin:0;color:#1a120c;font-family:'ThmanyahSerifDisplay','Cairo',Georgia,serif;font-size:16px;font-weight:700;line-height:1.5;">{{ item.product_title }}</p>
+                        {% if item.selected_features.feature_name %}
+                          <p style="margin:5px 0 0;color:#8c5e34;font-size:12px;line-height:1.7;">التشطيب: {{ item.selected_features.feature_name }}</p>
+                        {% endif %}
+                        {% for key, value in item.selected_features.items %}
+                          {% if key != 'feature_id' and key != 'feature_name' and value %}
+                            <p style="margin:3px 0 0;color:#6e5849;font-size:12px;line-height:1.7;">{{ key }}: {{ value }}</p>
+                          {% endif %}
+                        {% endfor %}
+                      </td>
+                      <td align="center" style="padding:12px 8px;border-bottom:1px solid #f0e7dc;color:#1a120c;font-size:13px;white-space:nowrap;direction:ltr;text-align:center;">{{ item.unit_price|floatformat:3 }} د.ك</td>
+                      <td align="center" style="padding:12px 8px;border-bottom:1px solid #f0e7dc;color:#1a120c;font-size:13px;text-align:center;">{{ item.quantity }}</td>
+                      <td align="left" style="padding:12px;border-bottom:1px solid #f0e7dc;color:#8c5e34;font-size:14px;font-weight:700;white-space:nowrap;direction:ltr;text-align:left;">{{ item.line_total|floatformat:3 }} د.ك</td>
+                    </tr>
+                  {% empty %}
+                    <tr>
+                      <td colspan="4" style="padding:18px 12px;color:#6e5849;font-size:13px;text-align:center;">لا توجد بنود مسجلة لهذا الطلب.</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Totals -->
+          <tr>
+            <td class="email-pad" style="padding:14px 28px 6px 28px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%;background-color:#ffffff;border:1px solid #eadfd2;border-radius:12px;">
+                <tr>
+                  <td style="padding:12px 16px;color:#6e5849;font-size:13px;border-bottom:1px solid #f0e7dc;">المجموع الفرعي</td>
+                  <td align="left" style="padding:12px 16px;color:#1a120c;font-size:13px;font-weight:700;border-bottom:1px solid #f0e7dc;white-space:nowrap;direction:ltr;text-align:left;">{{ order.subtotal|floatformat:3 }} د.ك</td>
+                </tr>
+                <tr>
+                  <td style="padding:12px 16px;color:#6e5849;font-size:13px;border-bottom:1px solid #f0e7dc;">رسوم التوصيل والتركيب</td>
+                  <td align="left" style="padding:12px 16px;color:#1a120c;font-size:13px;font-weight:700;border-bottom:1px solid #f0e7dc;white-space:nowrap;direction:ltr;text-align:left;">
+                    {% if order.delivery_fee == 0 %}مجاني{% else %}{{ order.delivery_fee|floatformat:3 }} د.ك{% endif %}
+                  </td>
+                </tr>
+                <tr style="background-color:#fdf6e9;">
+                  <td style="padding:15px 16px;color:#1a120c;font-family:'ThmanyahSerifDisplay','Cairo',Georgia,serif;font-size:17px;font-weight:700;">المبلغ الإجمالي</td>
+                  <td align="left" class="total-value" style="padding:15px 16px;color:#8c5e34;font-size:22px;font-weight:700;white-space:nowrap;direction:ltr;text-align:left;">{{ order.total_price|floatformat:3 }} د.ك</td>
+                </tr>
+              </table>
+              <p style="margin:8px 0 0;color:#6e5849;font-size:11px;line-height:1.7;">جميع المبالغ بالدينار الكويتي (KWD) وتشمل ٣ خانات عشرية.</p>
+            </td>
+          </tr>
+
+          <!-- Delivery address -->
+          <tr>
+            <td class="email-pad" style="padding:16px 28px 6px 28px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%;background-color:#ffffff;border:1px solid #eadfd2;border-radius:12px;">
+                <tr>
+                  <td style="padding:16px 18px;">
+                    <h2 style="margin:0 0 8px;color:#1a120c;font-family:'ThmanyahSerifDisplay','Cairo',Georgia,serif;font-size:19px;font-weight:700;line-height:1.4;">بيانات التوصيل والتركيب</h2>
+                    <p style="margin:0 0 6px;color:#1a120c;font-size:14px;font-weight:700;">{{ order.full_name }} · <span dir="ltr" style="direction:ltr;">{{ order.phone_number }}</span></p>
+                    <p style="margin:0;color:#4f3d31;font-size:13px;line-height:1.9;">
+                      محافظة {{ order.get_governorate_display }} - منطقة {{ order.area }} - قطعة {{ order.block }} - شارع {{ order.street }} - مبنى/منزل {{ order.building_house }}{% if order.apartment_floor %} - {{ order.apartment_floor }}{% endif %}.
+                    </p>
+                    {% if order.delivery_notes %}
+                      <p style="margin:10px 0 0;padding:10px 12px;background-color:#faf4ec;border:1px dashed #dcc8ae;border-radius:8px;color:#5f4633;font-size:12px;line-height:1.8;"><strong>ملاحظات التوصيل والورشة:</strong> {{ order.delivery_notes|linebreaksbr }}</p>
+                    {% endif %}
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- WhatsApp CTA -->
+          <tr>
+            <td class="email-pad" style="padding:20px 28px 8px 28px;text-align:center;">
+              <a href="{{ whatsapp_url }}" target="_blank" rel="noopener noreferrer" style="display:inline-block;background-color:#1da851;color:#ffffff;text-decoration:none;font-family:'Cairo',Tahoma,Arial,sans-serif;font-size:15px;font-weight:700;padding:14px 28px;border-radius:999px;line-height:1.5;">
+                متابعة الطلب مع الورشة عبر واتساب
+              </a>
+              <p style="margin:10px 0 0;color:#6e5849;font-size:12px;line-height:1.8;">اضغط على الزر لمتابعة مراحل التصنيع والتوصيل مباشرة مع فريق مصنع وربة.</p>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="padding:22px 28px 26px 28px;border-top:1px solid #e6d8c8;background-color:#f3eee7;text-align:center;">
+              <p style="margin:0 0 6px;color:#1a120c;font-family:'ThmanyahSerifDisplay','Cairo',Georgia,serif;font-size:16px;font-weight:700;">مصنع وربة للأعمال الخشبية</p>
+              <p style="margin:0 0 4px;color:#5f4633;font-size:12px;line-height:1.8;">
+                البريد الإلكتروني: <a href="mailto:mijogiddo@gmail.com" style="color:#8c5e34;text-decoration:underline;direction:ltr;display:inline-block;">mijogiddo@gmail.com</a>
+                &nbsp;·&nbsp;
+                واتساب / هاتف: <a href="https://wa.me/201507155118" style="color:#8c5e34;text-decoration:underline;direction:ltr;display:inline-block;">+201507155118</a>
+              </p>
+              <p style="margin:0;color:#7b6655;font-size:11px;line-height:1.8;">شكراً لثقتكم بمصنع وربة للأعمال الخشبية · جميع الحقوق محفوظة © {{ order.created_at|date:"Y" }}</p>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

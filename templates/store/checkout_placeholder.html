@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load currency_tags %}
+
+{% block title %}إتمام الطلب | مصنع وربة{% endblock %}
+
+{% block content %}
+  <main class="shell storefront-main cart-page" aria-labelledby="checkout-title">
+    <h1 id="checkout-title">إتمام الطلب</h1>
+
+    <div class="cart-page-empty">
+      <h2>سداد الطلب قريباً</h2>
+      <p>
+        سلة مشترياتك جاهزة ومحفوظة. نعمل حالياً على إطلاق صفحة الدفع الآمن مع الشحن
+        والدفع الإلكتروني، وستكون متاحة قريباً.
+      </p>
+
+      {% if cart_items %}
+        <p>
+          لديك <strong>{{ cart|length }}</strong> قطعة بإجمالي
+          <bdi class="kwd-price" dir="ltr">{{ cart_total|kwd_price }}</bdi>.
+        </p>
+        <p>لإتمام طلبك الآن، يمكنك التواصل مع المصنع مباشرة بالبريد الإلكتروني.</p>
+        <div class="cart-page-actions">
+          <a class="cart-button" href="{% url 'cart_detail' %}">مراجعة السلة</a>
+          <a class="cart-button cart-button-primary" href="{% url 'product_list' %}">متابعة التسوق</a>
+        </div>
+      {% else %}
+        <p>سلتك فارغة حالياً، لا يوجد ما يمكن دفعه.</p>
+        <div class="cart-page-actions">
+          <a class="cart-button cart-button-primary" href="{% url 'product_list' %}">تصفح المنتجات</a>
+        </div>
+      {% endif %}
+    </div>
+  </main>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}المجموعات | مصنع وربة{% endblock %}
+
+{% block content %}
+  <main class="shell storefront-main catalog" aria-labelledby="catalog-title">
+    <h1 id="catalog-title">المجموعات</h1>
+    {% include "includes/category_navigation.html" with categories=categories active_category=active_category show_current=True only %}
+
+    <div class="product-grid">
+      {% for product in products %}
+        {% include "includes/product_card.html" with product=product csrf_token=csrf_token only %}
+      {% empty %}
+        <p class="catalog-empty">
+          {% if active_category %}لا توجد منتجات في هذا القسم حالياً.{% else %}لا توجد منتجات معروضة حالياً.{% endif %}
+        </p>
+      {% endfor %}
+    </div>
+  </main>
+{% endblock %}

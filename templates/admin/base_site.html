@@ -1,0 +1,70 @@
+{% extends "admin/base.html" %}
+{% load i18n static %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title }}{% endblock %}
+{% block bodyclass %}{{ block.super }} gd-admin{% endblock %}
+
+{% block responsive %}
+  {{ block.super }}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400..800&amp;display=swap" rel="stylesheet">
+  <style>
+    @font-face {
+      font-family: "ThmanyahSerifDisplay";
+      src: url("{% static 'fonts/thmanyahserifdisplay-Regular.woff2' %}") format("woff2"),
+           url("{% static 'fonts/thmanyahserifdisplay-Regular.otf' %}") format("opentype");
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "ThmanyahSerifDisplay";
+      src: url("{% static 'fonts/thmanyahserifdisplay-Bold.woff2' %}") format("woff2"),
+           url("{% static 'fonts/thmanyahserifdisplay-Bold.otf' %}") format("opentype");
+      font-style: normal;
+      font-weight: 700;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "ThmanyahSerifDisplay";
+      src: url("{% static 'fonts/thmanyahserifdisplay-Black.woff2' %}") format("woff2"),
+           url("{% static 'fonts/thmanyahserifdisplay-Black.otf' %}") format("opentype");
+      font-style: normal;
+      font-weight: 900;
+      font-display: swap;
+    }
+    .gd-admin :is(h1, h2, h3, h4, h5, h6, .font-heading, .brand-title) {
+      font-family: "ThmanyahSerifDisplay", "Cairo", serif;
+    }
+  </style>
+  <link rel="stylesheet" href="{% static 'admin/css/glassy_admin.css' %}">
+{% endblock %}
+
+{% block branding %}
+  <div id="site-name">
+    <a class="gd-brand" href="{% url 'admin:index' %}">
+      <span class="gd-brand-mark" aria-hidden="true"></span>
+      <span>{{ site_header }}</span>
+    </a>
+  </div>
+  {% if not has_permission %}{% include "admin/color_theme_toggle.html" %}{% endif %}
+{% endblock %}
+
+{% block welcome-msg %}
+  <span class="gd-welcome">أهلاً <bdi>{{ user.get_username }}</bdi></span>
+{% endblock %}
+
+{% block userlinks %}
+  {% if site_url %}<a href="{{ site_url }}">عرض الموقع</a>{% endif %}
+  {% if user.is_active and user.is_staff %}
+    {% url 'django-admindocs-docroot' as docsroot %}
+    {% if docsroot %}<a href="{{ docsroot }}">{% translate "Documentation" %}</a>{% endif %}
+  {% endif %}
+  {% if user.has_usable_password %}<a href="{% url 'admin:password_change' %}">تغيير كلمة المرور</a>{% endif %}
+  <form id="logout-form" method="post" action="{% url 'admin:logout' %}">
+    {% csrf_token %}
+    <button type="submit">تسجيل الخروج</button>
+  </form>
+  {% include "admin/color_theme_toggle.html" %}
+{% endblock %}

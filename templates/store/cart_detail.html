@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% load static currency_tags %}
+
+{% block title %}سلة المشتريات | مصنع وربة{% endblock %}
+
+{% block content %}
+  <main class="shell storefront-main cart-page" data-cart-page aria-labelledby="cart-page-title">
+    <h1 id="cart-page-title">سلة المشتريات</h1>
+
+    <div data-cart-page-filled {% if not cart_items %}hidden{% endif %}>
+      <div class="cart-table-wrap">
+        <table class="cart-table">
+          <caption class="sr-only">تفاصيل القطع الموجودة في سلة المشتريات</caption>
+          <thead>
+            <tr>
+              <th scope="col">المنتج</th>
+              <th scope="col">التشطيب</th>
+              <th scope="col">سعر الوحدة</th>
+              <th scope="col">الكمية</th>
+              <th scope="col">إجمالي البند</th>
+              <th scope="col"><span class="sr-only">إجراءات</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in cart_items %}
+              <tr data-cart-line data-item-key="{{ item.key }}">
+                <td data-label="المنتج" class="cart-cell-product-cell">
+                  <div class="cart-cell-product">
+                    <div class="cart-line-media">
+                      {% if item.thumbnail %}
+                        <img src="{{ item.thumbnail.url }}" alt="{{ item.product.title }}" loading="lazy" decoding="async">
+                      {% else %}
+                        <span aria-hidden="true">لا صورة</span>
+                      {% endif %}
+                    </div>
+                    <div class="cart-cell-title">
+                      <a href="{% url 'product_detail' item.product.slug %}" dir="auto">{{ item.product.title }}</a>
+                      <span class="stock-status{% if not item.in_stock %} is-out-of-stock{% endif %}">
+                        {% if item.in_stock %}متوفر{% else %}نفد المخزون{% endif %}
+                      </span>
+                    </div>
+                  </div>
+                </td>
+                <td data-label="التشطيب">
+                  {% if item.feature_name %}
+                    <span class="cart-feature-badge">
+                      <span aria-hidden="true">◈</span>
+                      <bdi dir="auto">{{ item.feature_name }}</bdi>
+                    </span>
+                  {% else %}
+                    <span class="cart-line-unit">التشطيب الأساسي</span>
+                  {% endif %}
+                </td>
+                <td data-label="سعر الوحدة">
+                  <bdi class="kwd-price" dir="ltr">{{ item.unit_price|kwd_price }}</bdi>
+                </td>
+                <td data-label="الكمية">
+                  <div class="cart-qty" role="group" aria-label="تعديل كمية {{ item.product.title }}">
+                    <button
+                      type="button"
+                      data-cart-decrement
+                      data-item-key="{{ item.key }}"
+                      aria-label="إنقاص الكمية"
+                      {% if item.quantity <= 1 %}disabled{% endif %}
+                    >−</button>
+                    <output data-cart-quantity aria-live="polite">{{ item.quantity }}</output>
+                    <button
+                      type="button"
+                      data-cart-increment
+                      data-item-key="{{ item.key }}"
+                      aria-label="زيادة الكمية"
+                      {% if item.quantity >= item.max_quantity %}disabled{% endif %}
+                    >+</button>
+                  </div>
+                </td>
+                <td data-label="إجمالي البند">
+                  <bdi class="kwd-price cart-line-total" dir="ltr" data-cart-line-total>{{ item.line_total|kwd_price }}</bdi>
+                </td>
+                <td>
+                  <button
+                    type="button"
+                    class="cart-line-remove"
+                    data-cart-remove
+                    data-item-key="{{ item.key }}"
+                    aria-label="حذف {{ item.product.title }} من السلة"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4 7h16M9 7V5h6v2m-8 0 1 13h8l1-13M10 11v6M14 11v6"/>
+                    </svg>
+                    <span>حذف</span>
+                  </button>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="cart-totals">
+        <div class="cart-summary-row">
+          <span>المجموع الفرعي</span>
+          <bdi class="kwd-price" dir="ltr" data-cart-page-subtotal>{{ cart_subtotal|kwd_price }}</bdi>
+        </div>
+        <div class="cart-summary-row is-total">
+          <span>الإجمالي</span>
+          <bdi class="kwd-price" dir="ltr" data-cart-page-total>{{ cart_total|kwd_price }}</bdi>
+        </div>
+      </div>
+
+      <div class="cart-page-actions">
+        <a class="cart-button" href="{% url 'product_list' %}">متابعة التسوق</a>
+        <a class="cart-button cart-button-primary" href="{% url 'checkout' %}">الذهاب للدفع</a>
+      </div>
+    </div>
+
+    <div class="cart-page-empty" data-cart-page-empty {% if cart_items %}hidden{% endif %}>
+      <span class="cart-empty-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M6 8h12l-1.2 11.2a1.6 1.6 0 0 1-1.6 1.4H8.8a1.6 1.6 0 0 1-1.6-1.4z"/>
+          <path d="M9 8V6.2a3 3 0 0 1 6 0V8"/>
+        </svg>
+      </span>
+      <h2>سلتك فارغة حالياً</h2>
+      <p>لم تُضف أي قطعة بعد. تصفّح مجموعاتنا لاختيار ما يناسب مساحتك.</p>
+      <a class="cart-button cart-button-primary" href="{% url 'product_list' %}">تصفح المنتجات</a>
+    </div>
+  </main>
+{% endblock %}

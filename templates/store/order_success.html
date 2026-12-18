@@ -1,0 +1,2024 @@
+{% extends "base.html" %}
+{% load currency_tags %}
+
+{% block title %}تأكيد الطلب {{ order.order_number }} | مصنع وربة{% endblock %}
+
+{% block body_class %}min-h-screen receipt-body bg-[#fcfaf7] text-[#1a120c] dark:bg-[#0e0906] dark:text-[#fbf8f5]{% endblock %}
+
+{% block theme_head %}
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0e0906">
+{% endblock %}
+
+{% block extra_head %}
+  <style>
+    :root[dir="rtl"] {
+      --receipt-bg: #0e0906;
+      --receipt-surface: #1a120c;
+      --receipt-amber: #c68a4c;
+      --receipt-gold: #e5b869;
+      --receipt-ink: #fbf8f5;
+      --receipt-muted: #a89b91;
+      --receipt-line: rgb(198 138 76 / .22);
+      --receipt-emerald: #9fd8b8;
+      --receipt-emerald-strong: #6fc79a;
+      --receipt-teal: #5fd4c4;
+      --receipt-ochre: #f0c26b;
+      --receipt-coral: #e6a58a;
+      --receipt-whatsapp: #25d366;
+      --receipt-whatsapp-dark: #1da851;
+    }
+
+    .receipt-body {
+      background-color: var(--receipt-bg);
+    }
+
+    /* Keep the dark receipt stage cohesive when the global theme is light. */
+    :root[dir="rtl"]:not(.dark) .receipt-body .store-header {
+      border-color: rgb(198 138 76 / .28);
+      background: rgb(14 9 6 / .92);
+      color: #fbf8f5;
+      box-shadow: none;
+    }
+    :root[dir="rtl"]:not(.dark) .receipt-body .store-header .store-brand,
+    :root[dir="rtl"]:not(.dark) .receipt-body .store-header .store-brand .brand-title { color: #fbf8f5; }
+    :root[dir="rtl"]:not(.dark) .receipt-body .store-header .store-nav-links a { color: #a89b91; }
+    :root[dir="rtl"]:not(.dark) .receipt-body .store-header .store-nav-links a:hover,
+    :root[dir="rtl"]:not(.dark) .receipt-body .store-header .store-nav-links [aria-current] { color: #e5b869; }
+    :root[dir="rtl"]:not(.dark) .receipt-body .store-header .store-brand small { color: #e5b869; }
+    :root[dir="rtl"]:not(.dark) .receipt-body .store-header .store-button {
+      border-color: rgb(198 138 76 / .32);
+      background: transparent;
+      color: #fbf8f5;
+    }
+    :root[dir="rtl"]:not(.dark) .receipt-body .store-footer {
+      border-color: rgb(198 138 76 / .28);
+      background: #0e0906;
+      color: #a89b91;
+    }
+
+    .receipt-page {
+      min-height: 100vh;
+      color: var(--receipt-ink);
+      background:
+        radial-gradient(ellipse 70% 45% at 85% -5%, rgb(198 138 76 / .16), transparent 60%),
+        radial-gradient(55% 40% at 0% 35%, rgb(229 184 105 / .07), transparent 65%),
+        var(--receipt-bg);
+    }
+
+    .receipt-shell {
+      width: 100%;
+      max-width: 1120px;
+      margin-inline: auto;
+      padding: clamp(1rem, 3.5vw, 2.5rem) clamp(1rem, 3vw, 2rem) 3.75rem;
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Print-only invoice letterhead                                       */
+    /* ------------------------------------------------------------------ */
+    .receipt-print-header {
+      display: none;
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Hero / confirmation banner                                          */
+    /* ------------------------------------------------------------------ */
+    .receipt-hero {
+      position: relative;
+      overflow: hidden;
+      padding: clamp(1.75rem, 4vw, 2.75rem) clamp(1rem, 3vw, 2rem);
+      border: 1px solid var(--receipt-line);
+      border-radius: 28px;
+      text-align: center;
+      background: linear-gradient(155deg, rgb(34 24 16 / .92), rgb(20 13 8 / .8));
+      box-shadow:
+        0 34px 90px -50px rgb(0 0 0 / .95),
+        inset 0 1px 0 rgb(255 255 255 / .04);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      animation: receiptRise .55s ease both;
+    }
+
+    .receipt-hero::before {
+      content: "";
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline: 0;
+      block-size: 4px;
+      background: linear-gradient(90deg, transparent, var(--receipt-gold), var(--receipt-amber), transparent);
+    }
+
+    .receipt-hero::after {
+      content: "";
+      position: absolute;
+      inset-block-start: -45%;
+      inset-inline-start: 50%;
+      inline-size: 460px;
+      block-size: 460px;
+      transform: translateX(50%);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgb(229 184 105 / .13), transparent 65%);
+      pointer-events: none;
+    }
+
+    .receipt-hero > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .receipt-check {
+      display: inline-grid;
+      place-items: center;
+      inline-size: 78px;
+      block-size: 78px;
+      margin-block-end: 1rem;
+      border: 1px solid rgb(159 216 184 / .5);
+      border-radius: 50%;
+      color: var(--receipt-emerald);
+      background:
+        radial-gradient(circle at 30% 25%, rgb(159 216 184 / .22), transparent 60%),
+        rgb(159 216 184 / .08);
+      box-shadow:
+        0 0 0 8px rgb(159 216 184 / .06),
+        0 0 0 16px rgb(229 184 105 / .04),
+        0 22px 45px -24px rgb(111 199 154 / .55);
+      animation: receiptCheckPop .6s cubic-bezier(.22, 1, .36, 1) both, receiptCheckGlow 2.8s ease-in-out 1s infinite;
+    }
+
+    .receipt-check svg {
+      inline-size: 36px;
+      block-size: 36px;
+    }
+
+    .receipt-check.is-cancelled {
+      border-color: rgb(230 165 138 / .5);
+      color: var(--receipt-coral);
+      background: rgb(230 165 138 / .08);
+      box-shadow: 0 0 0 8px rgb(230 165 138 / .06);
+      animation: receiptCheckPop .5s ease both;
+    }
+
+    .receipt-eyebrow {
+      margin: 0;
+      color: var(--receipt-amber);
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .22em;
+    }
+
+    .receipt-title {
+      margin: .6rem 0 0;
+      color: var(--receipt-ink);
+      font-family: "ThmanyahSerifDisplay", serif;
+      font-size: clamp(1.9rem, 4.2vw, 2.75rem);
+      font-weight: 400;
+      line-height: 1.35;
+    }
+
+    .receipt-subtitle {
+      max-width: 46rem;
+      margin: .75rem auto 0;
+      color: var(--receipt-muted);
+      font-size: clamp(.9rem, 1.5vw, 1rem);
+      line-height: 1.9;
+    }
+
+    .receipt-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: .75rem;
+      margin-block-start: 1.6rem;
+      text-align: start;
+    }
+
+    .receipt-pill {
+      display: flex;
+      flex-direction: column;
+      gap: .2rem;
+      min-width: 0;
+      padding: .8rem 1rem;
+      border: 1px solid rgb(198 138 76 / .25);
+      border-radius: 16px;
+      background: rgb(14 9 6 / .66);
+      box-shadow: inset 0 1px 0 rgb(255 255 255 / .03);
+    }
+
+    .receipt-pill-label {
+      color: var(--receipt-muted);
+      font-size: .7rem;
+    }
+
+    .receipt-pill-value {
+      color: var(--receipt-ink);
+      font-size: .88rem;
+      font-weight: 700;
+      line-height: 1.7;
+    }
+
+    .receipt-order-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .5rem;
+    }
+
+    .receipt-order-number {
+      color: var(--receipt-gold);
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: .05em;
+      unicode-bidi: isolate;
+    }
+
+    .receipt-copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+      min-block-size: 30px;
+      padding: .2rem .65rem;
+      border: 1px solid rgb(229 184 105 / .35);
+      border-radius: 999px;
+      background: rgb(229 184 105 / .1);
+      color: var(--receipt-gold);
+      font-size: .68rem;
+      font-weight: 700;
+      line-height: 1.4;
+      cursor: pointer;
+      transition: background-color .18s ease, border-color .18s ease, transform .12s ease;
+    }
+
+    .receipt-copy-btn:hover {
+      border-color: rgb(229 184 105 / .7);
+      background: rgb(229 184 105 / .2);
+    }
+
+    .receipt-copy-btn:active {
+      transform: translateY(1px);
+    }
+
+    .receipt-copy-btn svg {
+      inline-size: 13px;
+      block-size: 13px;
+      flex: none;
+    }
+
+    .receipt-copy-btn.is-copied {
+      border-color: rgb(159 216 184 / .6);
+      background: rgb(159 216 184 / .14);
+      color: var(--receipt-emerald);
+    }
+
+    .receipt-copy-btn.is-failed {
+      border-color: rgb(230 165 138 / .6);
+      background: rgb(230 165 138 / .12);
+      color: var(--receipt-coral);
+    }
+
+    .receipt-payment-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: .65rem;
+      margin-block-start: 1.1rem;
+    }
+
+    .receipt-payment-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: .6rem;
+      padding: .55rem .95rem;
+      border: 1px solid transparent;
+      border-radius: 14px;
+      text-align: start;
+      font-size: .78rem;
+      line-height: 1.55;
+    }
+
+    .receipt-payment-badge svg {
+      inline-size: 19px;
+      block-size: 19px;
+      flex: none;
+    }
+
+    .receipt-payment-badge strong {
+      display: block;
+      font-size: .83rem;
+      font-weight: 800;
+    }
+
+    .receipt-payment-badge span {
+      display: block;
+      font-size: .72rem;
+      opacity: .9;
+    }
+
+    .receipt-payment-badge bdi {
+      unicode-bidi: isolate;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .receipt-payment-badge.is-paid {
+      border-color: rgb(95 212 196 / .42);
+      background: rgb(95 212 196 / .1);
+      color: var(--receipt-teal);
+    }
+
+    .receipt-payment-badge.is-cod {
+      border-color: rgb(240 194 107 / .42);
+      background: rgb(240 194 107 / .1);
+      color: var(--receipt-ochre);
+    }
+
+    .receipt-payment-badge.is-failed {
+      border-color: rgb(230 165 138 / .48);
+      background: rgb(230 165 138 / .1);
+      color: var(--receipt-coral);
+    }
+
+    .receipt-hero-note {
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      margin: 1rem auto 0;
+      padding: .3rem .85rem;
+      border: 1px solid rgb(198 138 76 / .22);
+      border-radius: 999px;
+      background: rgb(14 9 6 / .5);
+      color: #d9c3ab;
+      font-size: .74rem;
+    }
+
+    .receipt-hero-note::before {
+      content: "";
+      inline-size: 7px;
+      block-size: 7px;
+      border-radius: 50%;
+      background: var(--receipt-gold);
+      box-shadow: 0 0 0 4px rgb(229 184 105 / .14);
+    }
+
+    .receipt-pay-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .5rem;
+      margin-block-start: 1.15rem;
+      padding: .8rem 1.5rem;
+      border: 1px solid rgb(243 206 138 / .55);
+      border-radius: 15px;
+      background: linear-gradient(270deg, var(--receipt-gold), #d8a25e 55%, var(--receipt-amber));
+      color: #1a120c;
+      font-size: .88rem;
+      font-weight: 800;
+      box-shadow: 0 20px 42px -20px rgb(229 184 105 / .6);
+      transition: filter .18s ease, transform .12s ease;
+    }
+
+    .receipt-pay-cta:hover {
+      filter: brightness(1.06);
+    }
+
+    .receipt-pay-cta:active {
+      transform: translateY(1px);
+    }
+
+    .receipt-pay-cta svg {
+      inline-size: 18px;
+      block-size: 18px;
+      flex: none;
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Main layout + frosted glass cards                                   */
+    /* ------------------------------------------------------------------ */
+    .receipt-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: 1.35rem;
+      align-items: start;
+      margin-block-start: 1.5rem;
+    }
+
+    .receipt-main,
+    .receipt-aside {
+      display: flex;
+      flex-direction: column;
+      gap: 1.35rem;
+      min-width: 0;
+    }
+
+    .glass-card {
+      position: relative;
+      overflow: hidden;
+      padding: clamp(1.05rem, 2.4vw, 1.55rem);
+      border: 1px solid var(--receipt-line);
+      border-radius: 24px;
+      background: linear-gradient(165deg, rgb(30 21 14 / .82), rgb(20 13 8 / .72));
+      box-shadow:
+        0 28px 72px -46px rgb(0 0 0 / .95),
+        inset 0 1px 0 rgb(255 255 255 / .035);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      animation: receiptRise .55s ease both;
+      animation-delay: var(--receipt-delay, 0s);
+    }
+
+    .receipt-main .glass-card:nth-child(1) { --receipt-delay: .08s; }
+    .receipt-main .glass-card:nth-child(2) { --receipt-delay: .16s; }
+    .receipt-aside .glass-card:nth-child(1) { --receipt-delay: .12s; }
+    .receipt-aside .glass-card:nth-child(2) { --receipt-delay: .2s; }
+    .receipt-aside .glass-card:nth-child(3) { --receipt-delay: .28s; }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      padding-block-end: .9rem;
+      border-block-end: 1px solid rgb(198 138 76 / .15);
+    }
+
+    .card-head-icon {
+      display: grid;
+      place-items: center;
+      inline-size: 38px;
+      block-size: 38px;
+      flex: none;
+      border: 1px solid rgb(229 184 105 / .4);
+      border-radius: 50%;
+      background: rgb(229 184 105 / .1);
+      color: var(--receipt-gold);
+    }
+
+    .card-head-icon svg {
+      inline-size: 18px;
+      block-size: 18px;
+    }
+
+    .card-head-copy {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .card-title {
+      margin: 0;
+      color: var(--receipt-ink);
+      font-family: "ThmanyahSerifDisplay", serif;
+      font-size: clamp(1.2rem, 2.2vw, 1.42rem);
+      font-weight: 400;
+      line-height: 1.4;
+    }
+
+    .card-subtitle {
+      margin: .12rem 0 0;
+      color: var(--receipt-muted);
+      font-size: .74rem;
+      line-height: 1.6;
+    }
+
+    .count-badge {
+      flex: none;
+      padding: .22rem .75rem;
+      border: 1px solid rgb(229 184 105 / .35);
+      border-radius: 999px;
+      background: rgb(229 184 105 / .1);
+      color: var(--receipt-gold);
+      font-size: .72rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Itemized receipt table                                              */
+    /* ------------------------------------------------------------------ */
+    .receipt-table-wrap {
+      margin-block-start: .9rem;
+      overflow-x: auto;
+      border-radius: 16px;
+      border: 1px solid rgb(198 138 76 / .14);
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .receipt-table {
+      width: 100%;
+      min-width: 540px;
+      border-collapse: collapse;
+      font-size: .84rem;
+    }
+
+    .receipt-table thead th {
+      padding: .7rem .85rem;
+      background: rgb(14 9 6 / .6);
+      color: var(--receipt-muted);
+      font-size: .7rem;
+      font-weight: 700;
+      text-align: start;
+      white-space: nowrap;
+    }
+
+    .receipt-table thead th.col-num {
+      text-align: center;
+    }
+
+    .receipt-table thead th.col-total {
+      text-align: end;
+    }
+
+    .receipt-table tbody td {
+      padding: .9rem .85rem;
+      border-block-start: 1px solid rgb(198 138 76 / .12);
+      vertical-align: middle;
+    }
+
+    .receipt-table tbody tr {
+      transition: background-color .18s ease;
+    }
+
+    .receipt-table tbody tr:hover {
+      background: rgb(229 184 105 / .035);
+    }
+
+    .receipt-product-cell {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      min-width: 0;
+    }
+
+    .receipt-item-thumb {
+      inline-size: 58px;
+      block-size: 58px;
+      flex: none;
+      overflow: hidden;
+      border: 1px solid rgb(198 138 76 / .22);
+      border-radius: 13px;
+      background: #0e0906;
+    }
+
+    .receipt-item-thumb img {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
+    }
+
+    .receipt-item-thumb-placeholder {
+      display: grid;
+      place-items: center;
+      inline-size: 100%;
+      block-size: 100%;
+      color: var(--receipt-muted);
+      font-size: .58rem;
+      text-align: center;
+    }
+
+    .receipt-item-info {
+      min-width: 0;
+    }
+
+    .receipt-item-title {
+      margin: 0;
+      color: var(--receipt-ink);
+      font-family: "ThmanyahSerifDisplay", serif;
+      font-size: 1rem;
+      font-weight: 400;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+
+    .receipt-item-specs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .35rem;
+      margin-block-start: .4rem;
+    }
+
+    .spec-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: .3rem;
+      max-inline-size: 100%;
+      padding: .12rem .55rem;
+      border: 1px solid rgb(198 138 76 / .32);
+      border-radius: 999px;
+      background: rgb(198 138 76 / .1);
+      color: var(--receipt-gold);
+      font-size: .66rem;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .spec-badge.is-base {
+      border-color: rgb(168 155 145 / .24);
+      background: rgb(168 155 145 / .07);
+      color: var(--receipt-muted);
+    }
+
+    .spec-badge bdi {
+      unicode-bidi: isolate;
+    }
+
+    .receipt-num {
+      color: #e7dccf;
+      text-align: center;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .receipt-line-total {
+      color: var(--receipt-gold);
+      font-weight: 700;
+      text-align: end;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .receipt-empty {
+      margin: 0;
+      padding: 1.6rem 1rem;
+      color: var(--receipt-muted);
+      font-size: .84rem;
+      text-align: center;
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Invoice totals                                                      */
+    /* ------------------------------------------------------------------ */
+    .totals-list {
+      display: flex;
+      flex-direction: column;
+      gap: .7rem;
+      margin-block-start: 1rem;
+      font-size: .86rem;
+    }
+
+    .totals-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem;
+      color: var(--receipt-muted);
+    }
+
+    .totals-row .kwd-price {
+      color: var(--receipt-ink);
+      font-weight: 700;
+      unicode-bidi: isolate;
+    }
+
+    .free-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: .12rem .65rem;
+      border: 1px solid rgb(159 216 184 / .38);
+      border-radius: 999px;
+      background: rgb(159 216 184 / .1);
+      color: var(--receipt-emerald);
+      font-size: .7rem;
+      font-weight: 700;
+    }
+
+    .totals-grand {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: .85rem;
+      margin-block-start: 1rem;
+      padding: 1rem 1.1rem;
+      border: 1px solid rgb(229 184 105 / .3);
+      border-radius: 18px;
+      background: linear-gradient(270deg, rgb(229 184 105 / .14), rgb(198 138 76 / .05) 60%, transparent);
+    }
+
+    .totals-grand-label strong {
+      display: block;
+      color: var(--receipt-ink);
+      font-size: .92rem;
+      font-weight: 800;
+    }
+
+    .totals-grand-label span {
+      display: block;
+      margin-block-start: .1rem;
+      color: var(--receipt-muted);
+      font-size: .7rem;
+    }
+
+    .receipt-total-amount {
+      color: var(--receipt-gold);
+      font-size: clamp(1.55rem, 3.4vw, 2rem);
+      font-weight: 800;
+      line-height: 1.1;
+      white-space: nowrap;
+      unicode-bidi: isolate;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .totals-meta {
+      display: flex;
+      flex-direction: column;
+      gap: .55rem;
+      margin-block-start: 1rem;
+      padding-block-start: .9rem;
+      border-block-start: 1px solid rgb(198 138 76 / .15);
+      font-size: .8rem;
+    }
+
+    .totals-meta-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: .75rem;
+      color: var(--receipt-muted);
+    }
+
+    .totals-meta-row strong {
+      color: var(--receipt-ink);
+      font-weight: 700;
+      text-align: end;
+      overflow-wrap: anywhere;
+    }
+
+    .totals-meta-row bdi {
+      unicode-bidi: isolate;
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Kuwait delivery card                                                */
+    /* ------------------------------------------------------------------ */
+    .address-highlight {
+      margin-block-start: 1rem;
+      padding: .95rem 1.05rem;
+      border: 1px solid rgb(198 138 76 / .2);
+      border-radius: 16px;
+      background: rgb(14 9 6 / .52);
+      color: #f0e5d8;
+      font-size: .9rem;
+      font-weight: 700;
+      line-height: 1.95;
+    }
+
+    .address-highlight::before {
+      content: "العنوان الوطني";
+      display: block;
+      margin-block-end: .25rem;
+      color: var(--receipt-muted);
+      font-size: .68rem;
+      font-weight: 400;
+    }
+
+    .address-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: .75rem 1rem;
+      margin-block-start: 1rem;
+    }
+
+    .address-item {
+      min-width: 0;
+      padding: .65rem .8rem;
+      border: 1px solid rgb(198 138 76 / .13);
+      border-radius: 13px;
+      background: rgb(14 9 6 / .34);
+    }
+
+    .address-item.is-wide {
+      grid-column: 1 / -1;
+    }
+
+    .address-item dt {
+      color: var(--receipt-muted);
+      font-size: .68rem;
+    }
+
+    .address-item dd {
+      margin: .15rem 0 0;
+      color: var(--receipt-ink);
+      font-size: .85rem;
+      font-weight: 700;
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+    }
+
+    .address-item dd[dir="ltr"] {
+      text-align: end;
+      unicode-bidi: isolate;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .address-notes {
+      margin-block-start: 1rem;
+      padding: .8rem .95rem;
+      border: 1px dashed rgb(229 184 105 / .35);
+      border-radius: 14px;
+      background: rgb(229 184 105 / .05);
+    }
+
+    .address-notes-title {
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+      margin: 0;
+      color: var(--receipt-gold);
+      font-size: .74rem;
+      font-weight: 700;
+    }
+
+    .address-notes-title svg {
+      inline-size: 14px;
+      block-size: 14px;
+      flex: none;
+    }
+
+    .address-notes-body {
+      margin: .3rem 0 0;
+      color: #e3d3c0;
+      font-size: .8rem;
+      line-height: 1.85;
+    }
+
+    .delivery-timeline {
+      display: flex;
+      align-items: center;
+      gap: .7rem;
+      margin-block-start: 1rem;
+      padding: .8rem .95rem;
+      border: 1px solid rgb(198 138 76 / .2);
+      border-radius: 15px;
+      background: linear-gradient(270deg, rgb(198 138 76 / .12), transparent);
+    }
+
+    .delivery-timeline-icon {
+      display: grid;
+      place-items: center;
+      inline-size: 38px;
+      block-size: 38px;
+      flex: none;
+      border: 1px solid rgb(229 184 105 / .35);
+      border-radius: 50%;
+      background: rgb(229 184 105 / .1);
+      color: var(--receipt-gold);
+    }
+
+    .delivery-timeline-icon svg {
+      inline-size: 18px;
+      block-size: 18px;
+    }
+
+    .delivery-timeline strong {
+      display: block;
+      color: var(--receipt-ink);
+      font-size: .82rem;
+    }
+
+    .delivery-timeline span {
+      display: block;
+      margin-block-start: .1rem;
+      color: var(--receipt-muted);
+      font-size: .72rem;
+      line-height: 1.65;
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Action bar                                                          */
+    /* ------------------------------------------------------------------ */
+    .receipt-actions {
+      display: flex;
+      flex-direction: column;
+      gap: .7rem;
+    }
+
+    .receipt-action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .6rem;
+      width: 100%;
+      min-block-size: 50px;
+      padding: .8rem 1.1rem;
+      border: 1px solid transparent;
+      border-radius: 15px;
+      font-size: .88rem;
+      font-weight: 800;
+      line-height: 1.55;
+      text-align: center;
+      cursor: pointer;
+      transition: filter .18s ease, transform .12s ease, background-color .18s ease, border-color .18s ease, color .18s ease;
+    }
+
+    .receipt-action-btn:active {
+      transform: translateY(1px);
+    }
+
+    .receipt-action-btn svg {
+      inline-size: 19px;
+      block-size: 19px;
+      flex: none;
+    }
+
+    .receipt-action-btn.is-whatsapp {
+      border-color: rgb(37 211 102 / .55);
+      background: linear-gradient(155deg, var(--receipt-whatsapp), var(--receipt-whatsapp-dark));
+      color: #06210f;
+      box-shadow: 0 20px 44px -22px rgb(37 211 102 / .65);
+    }
+
+    .receipt-action-btn.is-whatsapp:hover {
+      filter: brightness(1.06);
+    }
+
+    .receipt-action-btn.is-print {
+      border-color: rgb(229 184 105 / .55);
+      background: rgb(229 184 105 / .12);
+      color: var(--receipt-gold);
+    }
+
+    .receipt-action-btn.is-print:hover {
+      border-color: rgb(229 184 105 / .85);
+      background: rgb(229 184 105 / .2);
+    }
+
+    .receipt-action-btn.is-secondary {
+      border-color: rgb(198 138 76 / .28);
+      background: rgb(14 9 6 / .55);
+      color: #ead9c6;
+    }
+
+    .receipt-action-btn.is-secondary:hover {
+      border-color: rgb(198 138 76 / .55);
+      background: rgb(14 9 6 / .85);
+    }
+
+    .receipt-action-hint {
+      margin: 0;
+      color: var(--receipt-muted);
+      font-size: .68rem;
+      line-height: 1.7;
+      text-align: center;
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Next steps                                                          */
+    /* ------------------------------------------------------------------ */
+    .next-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      margin: .9rem 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .next-step {
+      position: relative;
+      display: flex;
+      gap: .7rem;
+      padding-block-end: .9rem;
+    }
+
+    .next-step:last-child {
+      padding-block-end: 0;
+    }
+
+    .next-step:not(:last-child)::before {
+      content: "";
+      position: absolute;
+      inset-block-start: 28px;
+      inset-inline-start: 13px;
+      inline-size: 1px;
+      block-size: calc(100% - 28px);
+      background: linear-gradient(rgb(198 138 76 / .4), transparent);
+    }
+
+    .next-step-num {
+      display: grid;
+      place-items: center;
+      inline-size: 27px;
+      block-size: 27px;
+      flex: none;
+      border: 1px solid rgb(229 184 105 / .4);
+      border-radius: 50%;
+      background: rgb(229 184 105 / .1);
+      color: var(--receipt-gold);
+      font-size: .72rem;
+      font-weight: 700;
+    }
+
+    .next-step strong {
+      display: block;
+      color: var(--receipt-ink);
+      font-size: .82rem;
+    }
+
+    .next-step span {
+      display: block;
+      margin-block-start: .1rem;
+      color: var(--receipt-muted);
+      font-size: .72rem;
+      line-height: 1.7;
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Motion                                                              */
+    /* ------------------------------------------------------------------ */
+    @keyframes receiptRise {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes receiptCheckPop {
+      0% {
+        opacity: 0;
+        transform: scale(.55);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @keyframes receiptCheckGlow {
+      0%, 100% {
+        box-shadow:
+          0 0 0 8px rgb(159 216 184 / .06),
+          0 0 0 16px rgb(229 184 105 / .04),
+          0 22px 45px -24px rgb(111 199 154 / .55);
+      }
+      50% {
+        box-shadow:
+          0 0 0 11px rgb(159 216 184 / .09),
+          0 0 0 22px rgb(229 184 105 / .06),
+          0 24px 52px -22px rgb(111 199 154 / .7);
+      }
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Responsive                                                          */
+    /* ------------------------------------------------------------------ */
+    @media (max-width: 900px) {
+      .receipt-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 680px) {
+      .receipt-meta-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .receipt-shell {
+        padding-inline: 1rem;
+      }
+      .glass-card {
+        border-radius: 20px;
+      }
+      .address-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 440px) {
+      .receipt-check {
+        inline-size: 64px;
+        block-size: 64px;
+      }
+      .receipt-check svg {
+        inline-size: 30px;
+        block-size: 30px;
+      }
+      .totals-grand {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .receipt-hero,
+      .glass-card,
+      .receipt-check {
+        animation: none;
+      }
+      .receipt-action-btn,
+      .receipt-copy-btn {
+        transition: none;
+      }
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Dedicated print stylesheet — formal black & white carpentry invoice */
+    /* ------------------------------------------------------------------ */
+    @media print {
+      @page {
+        size: A4;
+        margin: 14mm;
+      }
+
+      html,
+      body,
+      .receipt-body {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+
+      body {
+        font-family: "NaskhArabic", "Traditional Arabic", "Times New Roman", serif;
+        font-size: 11pt;
+        line-height: 1.6;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      /* Strip everything that is not part of the formal invoice. */
+      .store-header,
+      .store-footer,
+      .store-messages,
+      #cart-drawer,
+      .cart-drawer-root,
+      .cart-toast,
+      .receipt-hero,
+      .receipt-actions,
+      .receipt-next-card,
+      .receipt-copy-btn,
+      .receipt-pay-cta {
+        display: none !important;
+      }
+
+      .receipt-page {
+        min-height: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+
+      .receipt-shell {
+        max-width: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      /* Invoice letterhead, only shown on paper. */
+      .receipt-print-header {
+        display: flex !important;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16pt;
+        margin-block-end: 12pt;
+        padding-block-end: 8pt;
+        border-block-end: 2px solid #000000;
+        color: #000000 !important;
+      }
+
+      .receipt-print-brand strong {
+        display: block;
+        font-family: "ThmanyahSerifDisplay", serif;
+        font-size: 20pt;
+        font-weight: 400;
+        line-height: 1.3;
+      }
+
+      .receipt-print-brand span {
+        display: block;
+        margin-block-start: 2pt;
+        font-size: 9pt;
+        direction: ltr;
+        text-align: right;
+      }
+
+      .receipt-print-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 2pt;
+        font-size: 9.5pt;
+        text-align: left;
+        direction: rtl;
+      }
+
+      .receipt-print-meta bdi {
+        direction: ltr;
+        unicode-bidi: isolate;
+        font-weight: 700;
+      }
+
+      .receipt-grid {
+        display: block !important;
+        margin-block-start: 0 !important;
+      }
+
+      .receipt-main,
+      .receipt-aside {
+        display: block !important;
+        width: auto !important;
+      }
+
+      .glass-card {
+        margin-block-end: 10pt !important;
+        padding: 10pt 12pt !important;
+        border: 1px solid #000000 !important;
+        border-radius: 0 !important;
+        background: #ffffff !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        animation: none !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .receipt-page * {
+        color: #000000 !important;
+        text-shadow: none !important;
+        box-shadow: none !important;
+        animation: none !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+
+      .card-head {
+        padding-block-end: 5pt;
+        border-block-end: 1px solid #000000;
+      }
+
+      .card-head-icon,
+      .count-badge,
+      .spec-badge,
+      .free-pill,
+      .receipt-payment-badge {
+        border: 1px solid #000000 !important;
+        border-radius: 2pt !important;
+        background: #ffffff !important;
+      }
+
+      .card-head-icon {
+        display: none;
+      }
+
+      .card-title {
+        font-family: "ThmanyahSerifDisplay", serif;
+        font-size: 14pt;
+        font-weight: 400;
+      }
+
+      .card-subtitle {
+        font-size: 8.5pt;
+      }
+
+      .receipt-table-wrap {
+        margin-block-start: 6pt;
+        overflow: visible !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+      }
+
+      .receipt-table {
+        width: 100% !important;
+        min-width: 0 !important;
+        border-collapse: collapse !important;
+        font-size: 9.5pt;
+      }
+
+      .receipt-table thead {
+        display: table-header-group;
+      }
+
+      .receipt-table thead th {
+        padding: 4pt 5pt !important;
+        border-block: 1px solid #000000 !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-size: 9pt;
+        font-weight: 700;
+      }
+
+      .receipt-table tbody td {
+        padding: 5pt !important;
+        border-block-end: 1px solid #8a8a8a !important;
+        vertical-align: top;
+        background: #ffffff !important;
+      }
+
+      .receipt-table tbody tr {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .receipt-item-thumb {
+        display: none !important;
+      }
+
+      .receipt-item-title {
+        font-family: "ThmanyahSerifDisplay", serif;
+        font-size: 11pt;
+        font-weight: 400;
+      }
+
+      .receipt-item-specs {
+        margin-block-start: 2pt;
+        gap: 3pt;
+      }
+
+      .spec-badge {
+        padding: 1pt 4pt !important;
+        font-size: 8pt;
+      }
+
+      .receipt-line-total {
+        font-weight: 800;
+      }
+
+      .totals-list {
+        margin-block-start: 5pt;
+        gap: 3pt;
+        font-size: 10pt;
+      }
+
+      .totals-grand {
+        margin-block-start: 6pt;
+        padding: 5pt 6pt !important;
+        border: 1.5px solid #000000 !important;
+        border-radius: 0 !important;
+        background: #ffffff !important;
+      }
+
+      .receipt-total-amount {
+        font-size: 15pt !important;
+        font-weight: 800;
+      }
+
+      .totals-meta {
+        margin-block-start: 5pt;
+        padding-block-start: 5pt;
+        border-block-start: 1px solid #000000;
+        font-size: 9pt;
+      }
+
+      .address-highlight {
+        margin-block-start: 5pt;
+        padding: 5pt 6pt !important;
+        border: 1px solid #000000 !important;
+        border-radius: 0 !important;
+        background: #ffffff !important;
+        font-size: 10pt;
+      }
+
+      .address-grid {
+        gap: 4pt 8pt;
+        margin-block-start: 5pt;
+      }
+
+      .address-item {
+        padding: 3pt 4pt !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        background: #ffffff !important;
+        break-inside: avoid;
+      }
+
+      .address-item dt {
+        font-size: 8pt;
+      }
+
+      .address-item dd {
+        font-size: 9.5pt;
+      }
+
+      .address-notes {
+        margin-block-start: 5pt;
+        padding: 4pt 6pt !important;
+        border: 1px solid #000000 !important;
+        border-radius: 0 !important;
+        background: #ffffff !important;
+      }
+
+      .delivery-timeline {
+        margin-block-start: 5pt;
+        padding: 4pt 6pt !important;
+        border: 1px solid #000000 !important;
+        border-radius: 0 !important;
+        background: #ffffff !important;
+      }
+
+      .delivery-timeline-icon {
+        display: none !important;
+      }
+
+      .receipt-print-footer {
+        display: block !important;
+        margin-block-start: 14pt;
+        padding-block-start: 6pt;
+        border-block-start: 1px solid #000000;
+        font-size: 8.5pt;
+        text-align: center;
+      }
+
+      a[href]::after {
+        content: none !important;
+      }
+    }
+
+    .receipt-print-footer {
+      display: none;
+    }
+  </style>
+{% endblock %}
+
+{% block content %}
+  <main class="receipt-page storefront-main" dir="rtl" aria-labelledby="receipt-title">
+    <div class="receipt-shell">
+
+      <header class="receipt-print-header">
+        <div class="receipt-print-brand">
+          <strong>مصنع وربة للأعمال الخشبية</strong>
+          <span>Warba Wood Workshop</span>
+        </div>
+        <div class="receipt-print-meta">
+          <span>فاتورة طلب / Order Receipt</span>
+          <span>رقم الطلب: <bdi dir="ltr">{{ order.order_number }}</bdi></span>
+          <span>التاريخ: {{ order.created_at|date:"Y/m/d" }} — {{ order.created_at|date:"H:i" }}</span>
+        </div>
+      </header>
+
+      {% if order.status == 'cancelled' %}
+        <section class="receipt-hero" aria-labelledby="receipt-title">
+          <span class="receipt-check is-cancelled" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="m8.5 8.5 7 7m0-7-7 7"/>
+            </svg>
+          </span>
+          <p class="receipt-eyebrow">مصنع وربة · للأعمال الخشبية</p>
+          <h1 id="receipt-title" class="receipt-title">تم إلغاء هذا الطلب</h1>
+          <p class="receipt-subtitle">
+            لم يكتمل هذا الطلب، وتمت إعادة القطع المطلوبة إلى المخزون. يمكنكم إنشاء
+            طلب جديد في أي وقت، ويسعد فريق الورشة بمساعدتكم في اختيار القطعة المناسبة.
+          </p>
+
+          <div class="receipt-meta-grid">
+            <div class="receipt-pill">
+              <span class="receipt-pill-label">رقم الطلب</span>
+              <div class="receipt-order-row">
+                <bdi class="receipt-order-number" dir="ltr" data-order-number>{{ order.order_number }}</bdi>
+                <button
+                  type="button"
+                  class="receipt-copy-btn"
+                  data-copy-order
+                  data-default-label="نسخ الرقم"
+                  aria-label="نسخ رقم الطلب"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <rect x="8.5" y="8.5" width="11" height="11" rx="2"/>
+                    <path d="M15.5 8.5V6.2a1.7 1.7 0 0 0-1.7-1.7H6.2a1.7 1.7 0 0 0-1.7 1.7v7.6a1.7 1.7 0 0 0 1.7 1.7h2.3"/>
+                  </svg>
+                  <span data-copy-label>نسخ الرقم</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="receipt-pill">
+              <span class="receipt-pill-label">تاريخ الطلب</span>
+              <span class="receipt-pill-value">
+                {{ order.created_at|date:"Y/m/d" }} · {{ order.created_at|date:"h:i A" }}
+              </span>
+            </div>
+
+            <div class="receipt-pill">
+              <span class="receipt-pill-label">حالة الطلب</span>
+              <span class="receipt-pill-value">{{ order.get_status_display }}</span>
+            </div>
+          </div>
+
+          {% if order.payment_status == 'paid' %}
+            <div class="receipt-payment-row">
+              <div class="receipt-payment-badge is-paid" role="status">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="m5 12.5 4.2 4.2L19 7"/>
+                </svg>
+                <div>
+                  <strong>تم الدفع إلكترونياً</strong>
+                  {% if order.transaction_id %}
+                    <span>رقم العملية: <bdi dir="ltr">{{ order.transaction_id }}</bdi></span>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          {% elif order.payment_status == 'failed' %}
+            <div class="receipt-payment-row">
+              <div class="receipt-payment-badge is-failed" role="status">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9"/>
+                  <path d="m8.5 8.5 7 7m0-7-7 7"/>
+                </svg>
+                <div>
+                  <strong>فشلت عملية الدفع</strong>
+                  <span>لم يتم خصم أي مبلغ من حسابكم.</span>
+                </div>
+              </div>
+            </div>
+          {% endif %}
+        </section>
+      {% else %}
+        <section class="receipt-hero" aria-labelledby="receipt-title">
+          <span class="receipt-check" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m5 12.6 4.3 4.3L19 7.2"/>
+            </svg>
+          </span>
+          <p class="receipt-eyebrow">مصنع وربة · للأعمال الخشبية</p>
+          <h1 id="receipt-title" class="receipt-title">تم تأكيد طلبك بنجاح!</h1>
+          <p class="receipt-subtitle">
+            شكراً لاختياركم مصنع وربة للأعمال الخشبية. سنبدأ بالاعتناء بتفاصيل طلبك فوراً.
+          </p>
+
+          <div class="receipt-meta-grid">
+            <div class="receipt-pill">
+              <span class="receipt-pill-label">رقم الطلب</span>
+              <div class="receipt-order-row">
+                <bdi class="receipt-order-number" dir="ltr" data-order-number>{{ order.order_number }}</bdi>
+                <button
+                  type="button"
+                  class="receipt-copy-btn"
+                  data-copy-order
+                  data-default-label="نسخ الرقم"
+                  aria-label="نسخ رقم الطلب"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <rect x="8.5" y="8.5" width="11" height="11" rx="2"/>
+                    <path d="M15.5 8.5V6.2a1.7 1.7 0 0 0-1.7-1.7H6.2a1.7 1.7 0 0 0-1.7 1.7v7.6a1.7 1.7 0 0 0 1.7 1.7h2.3"/>
+                  </svg>
+                  <span data-copy-label>نسخ الرقم</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="receipt-pill">
+              <span class="receipt-pill-label">تاريخ الطلب</span>
+              <span class="receipt-pill-value">
+                {{ order.created_at|date:"Y/m/d" }} · {{ order.created_at|date:"h:i A" }}
+              </span>
+            </div>
+
+            <div class="receipt-pill">
+              <span class="receipt-pill-label">حالة الورشة</span>
+              <span class="receipt-pill-value">{{ order.get_status_display }}</span>
+            </div>
+          </div>
+
+          <div class="receipt-payment-row">
+            {% if order.payment_status == 'paid' %}
+              <div class="receipt-payment-badge is-paid" role="status">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="m5 12.5 4.2 4.2L19 7"/>
+                </svg>
+                <div>
+                  <strong>تم الدفع إلكترونياً</strong>
+                  {% if order.transaction_id %}
+                    <span>رقم العملية: <bdi dir="ltr">{{ order.transaction_id }}</bdi></span>
+                  {% endif %}
+                </div>
+              </div>
+            {% elif order.payment_status == 'failed' %}
+              <div class="receipt-payment-badge is-failed" role="status">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9"/>
+                  <path d="m8.5 8.5 7 7m0-7-7 7"/>
+                </svg>
+                <div>
+                  <strong>فشلت عملية الدفع</strong>
+                  <span>يرجى التواصل مع الورشة لإعادة المحاولة.</span>
+                </div>
+              </div>
+            {% elif order.payment_method == 'cod' %}
+              <div class="receipt-payment-badge is-cod" role="status">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                  <rect x="3" y="6.5" width="18" height="11" rx="2"/>
+                  <circle cx="12" cy="12" r="2.6"/>
+                  <path d="M6.5 12h.01M17.5 12h.01"/>
+                </svg>
+                <div>
+                  <strong>الدفع عند الاستلام</strong>
+                  <span>المبلغ مطلوب عند التسليم والتركيب</span>
+                </div>
+              </div>
+            {% else %}
+              <div class="receipt-payment-badge is-cod" role="status">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                  <rect x="3" y="5.5" width="18" height="13" rx="2.2"/>
+                  <path d="M3 9.5h18"/>
+                </svg>
+                <div>
+                  <strong>في انتظار إتمام الدفع الإلكتروني</strong>
+                  <span>أكمل عملية الدفع لتأكيد طلبك والبدء في التصنيع.</span>
+                </div>
+              </div>
+            {% endif %}
+          </div>
+
+          <p class="receipt-hero-note">حالة الطلب: {{ order.get_status_display }}</p>
+
+          {% if can_simulate_payment %}
+            <div>
+              <a class="receipt-pay-cta" href="{% url 'simulated_payment' order.order_number %}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <rect x="3" y="5.5" width="18" height="13" rx="2.2"/>
+                  <path d="M3 9.5h18"/>
+                </svg>
+                إتمام الدفع الآن
+              </a>
+            </div>
+          {% endif %}
+        </section>
+      {% endif %}
+
+      <div class="receipt-grid">
+        <div class="receipt-main">
+
+          <section class="glass-card" aria-labelledby="receipt-items-title">
+            <header class="card-head">
+              <span class="card-head-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <path d="M4 7.5h16M4 12h16M4 16.5h10"/>
+                </svg>
+              </span>
+              <div class="card-head-copy">
+                <h2 id="receipt-items-title" class="card-title">تفاصيل القطع والتصنيع</h2>
+                <p class="card-subtitle">ملخص القطع الخشبية وتخصيصاتها المسجلة في الطلب</p>
+              </div>
+              <span class="count-badge">{{ items|length }} بند</span>
+            </header>
+
+            {% if items %}
+              <div class="receipt-table-wrap">
+                <table class="receipt-table">
+                  <caption class="sr-only">قائمة القطع الخشبية المطلوبة في الطلب</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">القطعة والتخصيص</th>
+                      <th scope="col" class="col-num">سعر الوحدة</th>
+                      <th scope="col" class="col-num">الكمية</th>
+                      <th scope="col" class="col-total">الإجمالي</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for item in items %}
+                      <tr>
+                        <td>
+                          <div class="receipt-product-cell">
+                            <div class="receipt-item-thumb">
+                              {% if item.product and item.product.image_assets %}
+                                <img
+                                  src="{{ item.product.image_assets.0.image.url }}"
+                                  alt="{{ item.product_title }}"
+                                  loading="lazy"
+                                  decoding="async"
+                                >
+                              {% else %}
+                                <span class="receipt-item-thumb-placeholder" aria-hidden="true">لا صورة</span>
+                              {% endif %}
+                            </div>
+
+                            <div class="receipt-item-info">
+                              <p class="receipt-item-title" dir="auto">{{ item.product_title }}</p>
+
+                              <div class="receipt-item-specs">
+                                {% if item.selected_features.feature_name %}
+                                  <span class="spec-badge">
+                                    <span aria-hidden="true">◈</span>
+                                    <bdi dir="auto">{{ item.selected_features.feature_name }}</bdi>
+                                  </span>
+                                {% endif %}
+
+                                {% for key, value in item.selected_features.items %}
+                                  {% if key != 'feature_id' and key != 'feature_name' and value %}
+                                    <span class="spec-badge">
+                                      <bdi dir="auto">{{ key }}</bdi>:
+                                      <bdi dir="auto">{{ value }}</bdi>
+                                    </span>
+                                  {% endif %}
+                                {% endfor %}
+
+                                {% if not item.selected_features %}
+                                  <span class="spec-badge is-base">التشطيب الأساسي</span>
+                                {% elif not item.selected_features.feature_name %}
+                                  <span class="spec-badge is-base">التشطيب الأساسي</span>
+                                {% endif %}
+                              </div>
+                            </div>
+                          </div>
+                        </td>
+                        <td class="receipt-num">
+                          <bdi class="kwd-price" dir="ltr">{{ item.unit_price|kwd_price }}</bdi>
+                        </td>
+                        <td class="receipt-num">
+                          {{ item.quantity }}
+                        </td>
+                        <td class="receipt-line-total">
+                          <bdi class="kwd-price" dir="ltr">{{ item.line_total|kwd_price }}</bdi>
+                        </td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            {% else %}
+              <p class="receipt-empty">لا توجد بنود مسجلة لهذا الطلب.</p>
+            {% endif %}
+          </section>
+
+          <section class="glass-card" aria-labelledby="receipt-delivery-title">
+            <header class="card-head">
+              <span class="card-head-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11Z"/>
+                  <circle cx="12" cy="10" r="2.4"/>
+                </svg>
+              </span>
+              <div class="card-head-copy">
+                <h2 id="receipt-delivery-title" class="card-title">بيانات التوصيل والتركيب</h2>
+                <p class="card-subtitle">العنوان المسجل والموعد المتوقع للتسليم داخل الكويت</p>
+              </div>
+            </header>
+
+            <p class="address-highlight">
+              محافظة {{ order.get_governorate_display }} - منطقة {{ order.area }} - قطعة {{ order.block }} - شارع {{ order.street }} - مبنى/منزل {{ order.building_house }}{% if order.apartment_floor %} - {{ order.apartment_floor }}{% endif %}.
+            </p>
+
+            <dl class="address-grid">
+              <div class="address-item">
+                <dt>اسم العميل</dt>
+                <dd dir="auto">{{ order.full_name }}</dd>
+              </div>
+              <div class="address-item">
+                <dt>رقم الهاتف / واتساب</dt>
+                <dd dir="ltr">{{ order.phone_number }}</dd>
+              </div>
+              <div class="address-item">
+                <dt>المحافظة</dt>
+                <dd>{{ order.get_governorate_display }}</dd>
+              </div>
+              <div class="address-item">
+                <dt>المنطقة</dt>
+                <dd>{{ order.area }}</dd>
+              </div>
+              <div class="address-item">
+                <dt>القطعة</dt>
+                <dd>{{ order.block }}</dd>
+              </div>
+              <div class="address-item">
+                <dt>الشارع</dt>
+                <dd>{{ order.street }}</dd>
+              </div>
+              <div class="address-item">
+                <dt>المبنى / المنزل</dt>
+                <dd>{{ order.building_house }}</dd>
+              </div>
+              {% if order.apartment_floor %}
+                <div class="address-item">
+                  <dt>الدور / الشقة</dt>
+                  <dd>{{ order.apartment_floor }}</dd>
+                </div>
+              {% endif %}
+              {% if order.email %}
+                <div class="address-item is-wide">
+                  <dt>البريد الإلكتروني</dt>
+                  <dd dir="ltr">{{ order.email }}</dd>
+                </div>
+              {% endif %}
+            </dl>
+
+            {% if order.delivery_notes %}
+              <div class="address-notes">
+                <p class="address-notes-title">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                    <path d="M5 4.5h14v15H5z"/>
+                    <path d="M8.5 9h7M8.5 12.5h7M8.5 16h4"/>
+                  </svg>
+                  ملاحظات التوصيل والورشة
+                </p>
+                <p class="address-notes-body">{{ order.delivery_notes|linebreaksbr }}</p>
+              </div>
+            {% endif %}
+
+            <div class="delivery-timeline">
+              <span class="delivery-timeline-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                  <circle cx="12" cy="12" r="8.5"/>
+                  <path d="M12 7.5V12l3.2 1.9"/>
+                </svg>
+              </span>
+              <div>
+                <strong>مدة التجهيز والتوصيل المتوقعة: 3 إلى 5 أيام عمل</strong>
+                <span>سيتم التواصل معكم عبر الهاتف أو واتساب لتنسيق موعد التوصيل والتركيب المناسب لكم.</span>
+              </div>
+            </div>
+          </section>
+
+        </div>
+
+        <aside class="receipt-aside">
+          <section class="glass-card" aria-labelledby="receipt-totals-title">
+            <header class="card-head">
+              <span class="card-head-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <rect x="5" y="3.5" width="14" height="17" rx="2"/>
+                  <path d="M8.5 8h7M8.5 12h7M8.5 16h4"/>
+                </svg>
+              </span>
+              <div class="card-head-copy">
+                <h2 id="receipt-totals-title" class="card-title">ملخص الفاتورة</h2>
+                <p class="card-subtitle">جميع المبالغ بالدينار الكويتي (د.ك)</p>
+              </div>
+            </header>
+
+            <div class="totals-list">
+              <div class="totals-row">
+                <span>المجموع الفرعي</span>
+                <bdi class="kwd-price" dir="ltr">{{ order.subtotal|kwd_price }}</bdi>
+              </div>
+              <div class="totals-row">
+                <span>رسوم التوصيل والتركيب</span>
+                {% if order.delivery_fee == 0 %}
+                  <span class="free-pill">مجاني</span>
+                {% else %}
+                  <bdi class="kwd-price" dir="ltr">{{ order.delivery_fee|kwd_price }}</bdi>
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="totals-grand">
+              <div class="totals-grand-label">
+                <strong>المبلغ الإجمالي</strong>
+                <span>شامل التوصيل والتركيب</span>
+              </div>
+              <bdi class="receipt-total-amount" dir="ltr">{{ order.total_price|kwd_price }}</bdi>
+            </div>
+
+            <div class="totals-meta">
+              <div class="totals-meta-row">
+                <span>رقم الطلب</span>
+                <strong><bdi dir="ltr">{{ order.order_number }}</bdi></strong>
+              </div>
+              <div class="totals-meta-row">
+                <span>طريقة الدفع</span>
+                <strong>{{ order.get_payment_method_display }}</strong>
+              </div>
+              <div class="totals-meta-row">
+                <span>حالة الدفع</span>
+                <strong>{{ order.get_payment_status_display }}</strong>
+              </div>
+              {% if order.transaction_id %}
+                <div class="totals-meta-row">
+                  <span>رقم العملية</span>
+                  <strong><bdi dir="ltr">{{ order.transaction_id }}</bdi></strong>
+                </div>
+              {% endif %}
+            </div>
+          </section>
+
+          <section class="glass-card receipt-actions" aria-label="إجراءات الطلب">
+            {% if order.status != 'cancelled' %}
+              <a
+                class="receipt-action-btn is-whatsapp"
+                href="{{ whatsapp_url }}"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="متابعة تفاصيل الطلب مع الورشة عبر واتساب في نافذة جديدة"
+              >
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12.04 2.5a9.42 9.42 0 0 0-8.1 14.2L2.5 21.5l4.94-1.4a9.42 9.42 0 1 0 4.6-17.6Zm0 17.2a7.78 7.78 0 0 1-3.97-1.09l-.28-.17-2.93.83.79-2.87-.18-.29a7.78 7.78 0 1 1 6.57 3.59Zm4.26-5.82c-.23-.12-1.38-.68-1.59-.76-.21-.08-.37-.12-.53.12-.16.23-.6.76-.74.92-.14.16-.27.18-.5.06a6.4 6.4 0 0 1-1.88-1.16 7.05 7.05 0 0 1-1.3-1.62c-.14-.23 0-.36.1-.48.1-.1.23-.27.35-.4.12-.14.16-.24.23-.4.08-.15.04-.3-.02-.42-.06-.12-.53-1.28-.72-1.75-.19-.46-.39-.4-.53-.4h-.46a.88.88 0 0 0-.63.3 2.67 2.67 0 0 0-.83 1.98c0 1.17.85 2.3.97 2.46.12.16 1.67 2.55 4.05 3.58.57.25 1.01.4 1.36.5.57.19 1.09.16 1.5.1.46-.07 1.38-.56 1.58-1.11.2-.54.2-1.01.14-1.11-.06-.1-.23-.16-.46-.28Z"/>
+                </svg>
+                متابعة تفاصيل الطلب مع الورشة عبر واتساب
+              </a>
+              <p class="receipt-action-hint">
+                يُفتح واتساب برسالة جاهزة تتضمن رقم الطلب والاسم والمبلغ والعنوان.
+              </p>
+            {% endif %}
+
+            <button
+              type="button"
+              class="receipt-action-btn is-print"
+              onclick="window.print()"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                <path d="M7 8V4h10v4"/>
+                <rect x="4" y="8" width="16" height="8" rx="2"/>
+                <path d="M7 13h10v7H7z"/>
+                <path d="M16.8 11h.01"/>
+              </svg>
+              طباعة الفاتورة
+            </button>
+
+            <a class="receipt-action-btn is-secondary" href="{% url 'product_list' %}">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                <path d="M20 12H5m6-6-6 6 6 6"/>
+              </svg>
+              متابعة التسوق
+            </a>
+          </section>
+
+          {% if order.status != 'cancelled' %}
+            <section class="glass-card receipt-next-card" aria-labelledby="receipt-next-title">
+              <header class="card-head">
+                <div class="card-head-copy">
+                  <h2 id="receipt-next-title" class="card-title">ماذا بعد؟</h2>
+                  <p class="card-subtitle">رحلتكم معنا من الطلب حتى التركيب</p>
+                </div>
+              </header>
+
+              <ol class="next-steps">
+                <li class="next-step">
+                  <span class="next-step-num" aria-hidden="true">١</span>
+                  <div>
+                    <strong>تأكيد التفاصيل</strong>
+                    <span>يتواصل معكم فريق الورشة عبر واتساب لتأكيد نوع الخشب والتشطيب والقياسات.</span>
+                  </div>
+                </li>
+                <li class="next-step">
+                  <span class="next-step-num" aria-hidden="true">٢</span>
+                  <div>
+                    <strong>التصنيع والتجهيز</strong>
+                    <span>تُصنع القطعة وتُنهى تشطيباتها بعناية فائقة داخل ورشة مصنع وربة.</span>
+                  </div>
+                </li>
+                <li class="next-step">
+                  <span class="next-step-num" aria-hidden="true">٣</span>
+                  <div>
+                    <strong>التوصيل والتركيب</strong>
+                    <span>يصل فريق التوصيل في الموعد المتفق عليه لإتمام التسليم والتركيب في منزلكم.</span>
+                  </div>
+                </li>
+              </ol>
+            </section>
+          {% endif %}
+        </aside>
+      </div>
+
+      <footer class="receipt-print-footer">
+        شكراً لثقتكم بمصنع وربة للأعمال الخشبية · للحصول على أي استفسار يرجى التواصل معنا عبر واتساب مع ذكر رقم الطلب.
+      </footer>
+    </div>
+  </main>
+{% endblock %}
+
+{% block scripts %}
+  <script>
+    (() => {
+      "use strict";
+
+      const copyButton = document.querySelector("[data-copy-order]");
+      if (copyButton) {
+        const orderNumberNode = document.querySelector("[data-order-number]");
+        const labelNode = copyButton.querySelector("[data-copy-label]");
+        const defaultLabel = copyButton.dataset.defaultLabel || "نسخ الرقم";
+        let resetTimer = null;
+
+        function setFeedback(state, text) {
+          copyButton.classList.remove("is-copied", "is-failed");
+          if (state) copyButton.classList.add(state);
+          if (labelNode) labelNode.textContent = text;
+          window.clearTimeout(resetTimer);
+          resetTimer = window.setTimeout(() => {
+            copyButton.classList.remove("is-copied", "is-failed");
+            if (labelNode) labelNode.textContent = defaultLabel;
+          }, 2200);
+        }
+
+        async function copyText(text) {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+            return;
+          }
+
+          // Fallback for non-secure contexts (for example plain HTTP on a LAN).
+          const helper = document.createElement("textarea");
+          helper.value = text;
+          helper.setAttribute("readonly", "");
+          helper.style.position = "fixed";
+          helper.style.opacity = "0";
+          document.body.appendChild(helper);
+          helper.select();
+          const copied = document.execCommand("copy");
+          document.body.removeChild(helper);
+          if (!copied) throw new Error("Copy command was rejected");
+        }
+
+        copyButton.addEventListener("click", async () => {
+          const orderNumber = orderNumberNode
+            ? orderNumberNode.textContent.trim()
+            : "";
+          if (!orderNumber) return;
+
+          try {
+            await copyText(orderNumber);
+            setFeedback("is-copied", "تم النسخ ✓");
+          } catch (error) {
+            setFeedback("is-failed", "تعذّر النسخ");
+          }
+        });
+      }
+    })();
+  </script>
+{% endblock %}

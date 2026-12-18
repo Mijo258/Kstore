@@ -1,0 +1,41 @@
+{% load currency_tags %}
+<article class="product-card">
+  <div class="product-card-media">
+    {% with cover=product.card_images.0.image %}
+      {% if cover %}
+        <img src="{{ cover.url }}" alt="{{ product.title }}" loading="lazy" decoding="async">
+      {% else %}
+        <span>لا توجد صورة لهذا المنتج</span>
+      {% endif %}
+    {% endwith %}
+  </div>
+  <div class="product-card-body">
+    <div class="product-meta">
+      <span class="category-badge">{{ product.category.name }}</span>
+      <span class="stock-status{% if not product.stock_quantity %} is-out-of-stock{% endif %}">
+        {% if product.stock_quantity %}متوفر{% else %}نفد المخزون{% endif %}
+      </span>
+    </div>
+    <h2 dir="auto">{{ product.title }}</h2>
+    <div class="product-card-footer">
+      <div class="product-price">
+        <bdi class="kwd-price" dir="ltr">{{ product.effective_price|kwd_price }}</bdi>
+        {% if product.effective_price < product.price %}
+          <del><bdi class="kwd-price" dir="ltr">{{ product.price|kwd_price }}</bdi></del>
+        {% endif %}
+      </div>
+      <div class="product-card-actions">
+        <a class="store-button" href="{% url 'product_detail' product.slug %}">عرض التفاصيل</a>
+        <form method="post" action="{% url 'cart_add' product.pk %}" data-cart-form>
+          {% csrf_token %}
+          <input type="hidden" name="quantity" value="1">
+          <button
+            class="store-button store-button-primary product-card-add"
+            type="submit"
+            {% if not product.stock_quantity %}disabled aria-disabled="true"{% endif %}
+          >{% if product.stock_quantity %}أضف إلى السلة{% else %}نفد المخزون{% endif %}</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</article>

@@ -1,0 +1,1191 @@
+{% load static %}<!doctype html>
+<html {% block html_attributes %}lang="ar" dir="rtl" class="dark"{% endblock %}>
+<head>
+  <meta charset="utf-8">
+  <meta name="theme-color" content="{% block theme_color %}#0e0906{% endblock %}">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  {% block theme_head %}{% endblock %}
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <title>{% block title %}مصنع وربة{% endblock %}</title>
+  <script>
+    (function () {
+      var savedTheme = null;
+      try {
+        savedTheme = localStorage.getItem("warba_theme");
+      } catch (error) {
+        savedTheme = null;
+      }
+      var systemPrefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      if (savedTheme === "light" || (!savedTheme && !systemPrefersDark)) {
+        document.documentElement.classList.remove("dark");
+        document.documentElement.setAttribute("data-theme", "light");
+      } else {
+        document.documentElement.classList.add("dark");
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="{% static 'store/theme.css' %}">
+  <link rel="stylesheet" href="{% static 'store/storefront.css' %}">
+  <link rel="stylesheet" href="{% static 'store/cart.css' %}">
+  <link rel="stylesheet" href="{% static 'store/cart-product.css' %}">
+  <style>
+    @font-face {
+      font-family: "DimaThuluth";
+      src: url("{% static 'fonts/font-file.ttf' %}") format("truetype");
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "ThmanyahSerifDisplay";
+      src: url("{% static 'fonts/thmanyahserifdisplay-Regular.woff2' %}") format("woff2"),
+           url("{% static 'fonts/thmanyahserifdisplay-Regular.otf' %}") format("opentype");
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "ThmanyahSerifDisplay";
+      src: url("{% static 'fonts/thmanyahserifdisplay-Bold.woff2' %}") format("woff2"),
+           url("{% static 'fonts/thmanyahserifdisplay-Bold.otf' %}") format("opentype");
+      font-style: normal;
+      font-weight: 700;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "ThmanyahSerifDisplay";
+      src: url("{% static 'fonts/thmanyahserifdisplay-Black.woff2' %}") format("woff2"),
+           url("{% static 'fonts/thmanyahserifdisplay-Black.otf' %}") format("opentype");
+      font-style: normal;
+      font-weight: 900;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "NaskhArabic";
+      src: url("{% static 'fonts/naskh-arabic.ttf' %}") format("truetype");
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "NaskhArabic";
+      src: url("{% static 'fonts/naskh-arabic-bold.ttf' %}") format("truetype");
+      font-style: normal;
+      font-weight: 700;
+      font-display: swap;
+    }
+    :root[dir="rtl"],
+    :root[dir="rtl"].dark {
+      color-scheme: dark;
+      --theme-page: #0e0906;
+      --theme-ink: #fbf8f5;
+      --theme-surface: #1a120c;
+      --theme-focus: #e5b869;
+      --theme-toggle-ink: #e5b869;
+      --theme-toggle-border: rgb(198 138 76 / .38);
+      --theme-toggle-bg: rgb(26 18 12 / .68);
+      --theme-toggle-hover: rgb(198 138 76 / .18);
+      --store-surface: #1a120c;
+      --store-muted: #a89b91;
+      --store-amber: #c68a4c;
+      --store-accent: #e5b869;
+      --store-border: rgb(198 138 76 / .28);
+      --store-button-bg: #c68a4c;
+      --store-button-ink: #ffffff;
+      --store-button-hover: #d89b5c;
+      color: #fbf8f5;
+    }
+    :root[dir="rtl"]:not(.dark),
+    :root[dir="rtl"][data-theme="light"] {
+      color-scheme: light;
+      --theme-page: #fcfaf7;
+      --theme-ink: #1a120c;
+      --theme-surface: #f3eee7;
+      --theme-focus: #8c5e34;
+      --theme-toggle-ink: #6b4220;
+      --theme-toggle-border: rgb(140 94 52 / .35);
+      --theme-toggle-bg: rgb(243 238 231 / .82);
+      --theme-toggle-hover: #efe4d6;
+      --store-surface: #f3eee7;
+      --store-muted: #6e5849;
+      --store-amber: #8c5e34;
+      --store-accent: #8c5e34;
+      --store-border: rgb(140 94 52 / .22);
+      --store-button-bg: #c68a4c;
+      --store-button-ink: #ffffff;
+      --store-button-hover: #b0783d;
+      color: #1a120c;
+    }
+    :root[dir="rtl"] * { letter-spacing: normal; }
+    :root[dir="rtl"] :where(body, p, span, a, button, input, select, textarea, .font-body) {
+      font-family: "NaskhArabic", "Cairo", "Traditional Arabic", sans-serif;
+      line-height: 1.7;
+    }
+    :root[dir="rtl"] :where(h1, h2, h3, h4, h5, h6, .font-heading, .brand-title),
+    :root[dir="rtl"] :where(h1, h2, h3, h4, h5, h6) :where(a, span):not(.font-body) {
+      font-family: "ThmanyahSerifDisplay", "Cairo", serif;
+      font-weight: 400;
+      line-height: 1.3;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: hidden;
+      max-width: 100%;
+      -webkit-text-size-adjust: 100%;
+      touch-action: manipulation;
+    }
+    img, video, iframe, svg { max-width: 100%; }
+    :where(h1, h2, h3, h4, h5, h6, p, a, span, li, bdi) { overflow-wrap: anywhere; }
+    html {
+      background-color: var(--theme-page);
+      transition: background-color .3s ease;
+    }
+    body {
+      margin: 0;
+      color: var(--theme-ink);
+      background-color: var(--theme-page);
+      transition: background-color .3s ease, color .3s ease;
+    }
+    /* Eliminate iOS Safari Auto-Zoom on Input Focus */
+    @media screen and (max-width: 768px) {
+      input[type="text"],
+      input[type="email"],
+      input[type="tel"],
+      input[type="number"],
+      input[type="password"],
+      select,
+      textarea {
+        font-size: 16px !important;
+      }
+    }
+    /* Safe Area Insets Padding Helpers */
+    .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+    .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+    .pl-safe { padding-left: env(safe-area-inset-left, 0px); }
+    .pr-safe { padding-right: env(safe-area-inset-right, 0px); }
+    /* Momentum Smooth Touch Scrolling */
+    .touch-scroll {
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+    }
+    /* Fluid Heading Clamps (ThmanyahSerifDisplay) */
+    .fluid-h1 { font-size: clamp(1.65rem, 5vw + 0.5rem, 3.25rem); line-height: 1.2; }
+    .fluid-h2 { font-size: clamp(1.35rem, 3.8vw + 0.3rem, 2.5rem); line-height: 1.25; }
+    .fluid-h3 { font-size: clamp(1.15rem, 2.5vw + 0.2rem, 1.75rem); line-height: 1.35; }
+    button, input, select, textarea { font: inherit; }
+    [hidden] { display: none !important; }
+    .kwd-price { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .store-messages {
+      display: grid;
+      gap: .6rem;
+      margin-block: 1.25rem 0;
+    }
+    .store-message {
+      margin: 0;
+      padding: .8rem 1.05rem;
+      border: 1px solid var(--store-border, rgb(198 138 76 / .28));
+      border-radius: 14px;
+      background: rgb(26 18 12 / .92);
+      color: #fbf8f5;
+      font-size: .92rem;
+      line-height: 1.6;
+    }
+    :root[dir="rtl"]:not(.dark) .store-message {
+      background: rgb(255 255 255 / .76);
+      color: #1a120c;
+      border-color: rgb(140 94 52 / .28);
+    }
+    :root[dir="rtl"]:not(.dark) .store-message[data-tone="success"] {
+      background: rgb(207 236 220 / .55);
+      color: #1f5139;
+    }
+    :root[dir="rtl"]:not(.dark) .store-message[data-tone="error"] {
+      background: rgb(248 220 213 / .65);
+      color: #7d2d1f;
+    }
+    :root[dir="rtl"]:not(.dark) .store-message[data-tone="warning"] {
+      background: rgb(247 232 200 / .7);
+      color: #6b4316;
+    }
+    :root[dir="rtl"]:not(.dark) .store-message[data-tone="info"] {
+      background: rgb(240 226 208 / .75);
+      color: #5b3a1e;
+    }
+    .store-message[data-tone="success"] {
+      border-color: rgb(192 206 170 / .45);
+      background: rgb(192 206 170 / .1);
+    }
+    .store-message[data-tone="error"] {
+      border-color: rgb(230 165 138 / .55);
+      background: rgb(230 165 138 / .12);
+      color: #f4d8cd;
+    }
+    .store-message[data-tone="warning"] {
+      border-color: rgb(229 184 105 / .5);
+      background: rgb(229 184 105 / .1);
+      color: #f5e2bd;
+    }
+    .store-message[data-tone="info"] {
+      border-color: rgb(198 138 76 / .45);
+      background: rgb(198 138 76 / .1);
+      color: #f0dcc7;
+    }
+    /* Theme toggle in the main navigation */
+    .theme-toggle-btn {
+      display: inline-grid;
+      place-items: center;
+      flex: none;
+      inline-size: 44px;
+      block-size: 44px;
+      padding: 0;
+      border: 1px solid var(--theme-toggle-border);
+      border-radius: 50%;
+      background: var(--theme-toggle-bg);
+      color: var(--theme-toggle-ink);
+      cursor: pointer;
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      transition: background-color .2s ease, border-color .2s ease, color .2s ease, box-shadow .2s ease, transform .15s ease;
+    }
+    .theme-toggle-btn:hover {
+      border-color: var(--store-amber, #c68a4c);
+      background: var(--theme-toggle-hover);
+      box-shadow: 0 0 0 4px rgb(198 138 76 / .14), 0 8px 22px -12px rgb(198 138 76 / .65);
+      transform: translateY(-1px);
+    }
+    .theme-toggle-btn:active { transform: translateY(0); }
+    .theme-toggle-btn svg { display: block; inline-size: 20px; block-size: 20px; }
+    .theme-toggle-btn .hidden { display: none !important; }
+    :root[dir="rtl"]:not(.dark) #sun-icon { display: none !important; }
+    :root[dir="rtl"]:not(.dark) #moon-icon { display: block !important; }
+    :root[dir="rtl"].dark #moon-icon { display: none !important; }
+    :root[dir="rtl"].dark #sun-icon { display: block !important; }
+    .store-footer {
+      margin-block-start: clamp(2rem, 5vw, 4rem);
+      border-block-start: 1px solid var(--store-border, rgb(198 138 76 / .28));
+      padding-block: 1.25rem;
+      color: var(--store-muted, #a89b91);
+      font-size: .82rem;
+      text-align: center;
+    }
+    /* Light Artisanal Vibe overrides */
+    :root[dir="rtl"]:not(.dark) body { background-color: var(--theme-page) !important; }
+    :root[dir="rtl"]:not(.dark) .store-header {
+      border-color: rgb(140 94 52 / .2);
+      background: rgb(252 250 247 / .9);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 10px 30px -24px rgb(80 50 25 / .35);
+    }
+    :root[dir="rtl"]:not(.dark) .store-nav-links a { color: #6e5849; }
+    :root[dir="rtl"]:not(.dark) .store-nav-links a:hover,
+    :root[dir="rtl"]:not(.dark) .store-nav-links [aria-current] { color: #8c5e34; }
+    :root[dir="rtl"]:not(.dark) .store-brand small { color: #8c5e34; }
+    :root[dir="rtl"]:not(.dark) .store-header .store-button,
+    :root[dir="rtl"]:not(.dark) .store-sections .store-button {
+      border-color: rgb(140 94 52 / .32);
+      background: rgb(255 255 255 / .55);
+      color: #1a120c;
+    }
+    :root[dir="rtl"]:not(.dark) .store-header .store-button:hover,
+    :root[dir="rtl"]:not(.dark) .store-sections .store-button:hover {
+      border-color: #8c5e34;
+      color: #8c5e34;
+    }
+    :root[dir="rtl"]:not(.dark) .store-header .theme-toggle-btn {
+      border-color: var(--theme-toggle-border);
+      background: var(--theme-toggle-bg);
+      color: var(--theme-toggle-ink);
+    }
+    :root[dir="rtl"]:not(.dark) .store-header .theme-toggle-btn:hover {
+      border-color: #c68a4c;
+      background: var(--theme-toggle-hover);
+      color: #6b4220;
+    }
+    :root[dir="rtl"]:not(.dark) .store-header .store-button-primary,
+    :root[dir="rtl"]:not(.dark) .store-sections .store-button-primary {
+      border-color: #c68a4c;
+      background: #c68a4c;
+      color: #ffffff;
+    }
+    :root[dir="rtl"]:not(.dark) .store-header .store-button-primary:hover,
+    :root[dir="rtl"]:not(.dark) .store-sections .store-button-primary:hover {
+      border-color: #b0783d;
+      background: #b0783d;
+      color: #ffffff;
+    }
+    :root[dir="rtl"]:not(.dark) .store-footer {
+      border-color: rgb(140 94 52 / .2);
+      color: #6e5849;
+    }
+    /* Isolate Technical Inputs from Arabic Numeral Ligatures */
+    input[type="email"],
+    input[type="tel"],
+    input[type="number"],
+    input[type="url"],
+    input[type="password"],
+    .ltr-input {
+      direction: ltr !important;
+      text-align: left !important;
+      unicode-bidi: isolate !important;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+      font-variant-numeric: lining-nums tabular-nums !important;
+      font-feature-settings: "lnum" 1, "tnum" 1 !important;
+    }
+    .ltr-input::placeholder {
+      text-align: left;
+      font-family: 'NaskhArabic', 'Cairo', system-ui, sans-serif;
+      direction: ltr;
+    }
+    /* Footer attribution */
+    .store-footer {
+      margin-block-start: clamp(2rem, 5vw, 4rem);
+      padding-block: 1.25rem;
+      color: var(--store-muted, #a89b91);
+      font-size: .82rem;
+    }
+    .store-footer-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-block-start: 1.25rem;
+      padding-block-end: calc(env(safe-area-inset-bottom, 0px) + 1.5rem);
+      border-block-start: 1px solid rgb(140 94 52 / .15);
+      color: var(--store-muted, #a89b91);
+      font-size: .75rem;
+      text-align: center;
+    }
+    .store-footer-copy {
+      margin: 0;
+      color: var(--store-muted, #a89b91);
+      font-size: .78rem;
+      line-height: 1.8;
+    }
+    .mijo-attribution {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .65rem;
+      direction: ltr;
+    }
+    .mijo-credit {
+      color: var(--store-muted, #a89b91);
+      font-size: .72rem;
+      font-weight: 600;
+      letter-spacing: .02em;
+    }
+    .mijo-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .35rem;
+      min-height: 38px;
+      padding: .5rem 1rem;
+      border: 1px solid rgb(198 138 76 / .35);
+      border-radius: 999px;
+      background: rgb(198 138 76 / .12);
+      color: var(--store-accent, #e5b869);
+      font-size: .7rem;
+      font-weight: 700;
+      line-height: 1.5;
+      text-decoration: none;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgb(0 0 0 / .12);
+      transition: background-color .3s ease, color .3s ease, border-color .3s ease, box-shadow .3s ease, transform .3s ease;
+    }
+    .mijo-btn:hover {
+      border-color: #c68a4c;
+      background: #c68a4c;
+      color: #ffffff;
+      box-shadow: 0 10px 22px -12px rgb(198 138 76 / .75);
+      transform: scale(1.05);
+    }
+    .mijo-btn svg {
+      inline-size: 13px;
+      block-size: 13px;
+      flex: none;
+      transition: transform .3s ease;
+    }
+    .mijo-btn:hover svg { transform: translate(2px, -2px); }
+    :root[dir="rtl"]:not(.dark) .mijo-credit { color: #6e5849; }
+    :root[dir="rtl"]:not(.dark) .mijo-btn {
+      border-color: rgb(140 94 52 / .3);
+      background: rgb(140 94 52 / .1);
+      color: #8c5e34;
+      box-shadow: 0 2px 8px rgb(80 50 25 / .1);
+    }
+    :root[dir="rtl"]:not(.dark) .mijo-btn:hover {
+      border-color: #c68a4c;
+      background: #c68a4c;
+      color: #ffffff;
+    }
+    :root[dir="rtl"].dark .mijo-btn:hover { color: #0e0906; }
+    @media (min-width: 640px) {
+      .store-footer-inner {
+        flex-direction: row;
+        text-align: start;
+      }
+    }
+    /* Touch targets: interactive controls stay at least 44x44px */
+    .store-header .store-button,
+    .store-header .cart-trigger,
+    .store-header .theme-toggle-btn,
+    .store-nav-links a {
+      min-inline-size: 44px;
+      min-block-size: 44px;
+    }
+    .store-account {
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .mijo-btn, .mijo-btn svg { transition: none; }
+      .mijo-btn:hover { transform: none; }
+      .mijo-btn:hover svg { transform: none; }
+    }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="{% block body_class %}min-h-screen{% endblock %}">
+  {% block site_header %}
+    {% with current_page=request.resolver_match.url_name %}
+      <header class="store-header pt-safe">
+        <nav class="store-nav shell h-16 md:h-20" aria-label="التنقل الرئيسي">
+          <a class="store-brand" href="{% url 'home' %}">
+            <span class="store-brand-mark" aria-hidden="true"></span>
+            <span class="store-brand-text">
+              <span class="brand-title">مصنع وربة</span>
+              <small>للأعمال الخشبية </small>
+            </span>
+          </a>
+          <div class="store-nav-links">
+            <a href="{% url 'home' %}"{% if current_page == 'home' %} aria-current="page"{% endif %}>الرئيسية</a>
+            <a href="{% url 'product_list' %}"{% if current_page == 'product_list' %} aria-current="page"{% elif current_page == 'product_detail' %} aria-current="true"{% endif %}>المجموعات</a>
+            <a href="{% url 'home' %}#commission">طلب خاص</a>
+            <a href="{% url 'home' %}#about">عن المصنع</a>
+          </div>
+          <div class="store-account">
+            <button
+              id="theme-toggle-btn"
+              type="button"
+              class="theme-toggle-btn"
+              aria-label="تبديل المظهر"
+              title="تبديل المظهر"
+            >
+              <svg id="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4"/>
+                <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4"/>
+              </svg>
+              <svg id="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="hidden">
+                <path d="M21 13.1A9 9 0 0 1 10.9 3 9 9 0 1 0 21 13.1Z"/>
+              </svg>
+            </button>
+            <button
+              type="button"
+              class="cart-trigger min-w-[44px] min-h-[44px]"
+              data-cart-open
+              aria-controls="cart-drawer"
+              aria-expanded="false"
+              aria-label="فتح سلة المشتريات، {{ cart|length }} قطعة"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5.5 8h13l-1.1 11.1a1.4 1.4 0 0 1-1.4 1.3H8a1.4 1.4 0 0 1-1.4-1.3z"/>
+                <path d="M9 8V6.4a3 3 0 0 1 6 0V8"/>
+              </svg>
+              <span
+                id="cart-count-badge"
+                class="cart-count-badge"
+                data-cart-count-badge
+                data-empty="{% if cart|length %}false{% else %}true{% endif %}"
+                aria-hidden="true"
+              >{{ cart|length }}</span>
+            </button>
+            {% if request.user.is_authenticated %}
+              <bdi class="store-account-name">{{ request.user.get_username }}</bdi>
+              <form method="post" action="{% url 'storefront_sign_out' %}">
+                {% csrf_token %}
+                <button class="store-button" type="submit">تسجيل الخروج</button>
+              </form>
+            {% else %}
+              <a class="store-button" href="{% url 'storefront_sign_in' %}">تسجيل الدخول</a>
+            {% endif %}
+          </div>
+        </nav>
+      </header>
+    {% endwith %}
+  {% endblock %}
+  {% if messages %}
+    <div class="store-messages shell" role="status" aria-live="polite">
+      {% for message in messages %}
+        <p class="store-message" data-tone="{{ message.tags }}">{{ message }}</p>
+      {% endfor %}
+    </div>
+  {% endif %}
+  {% block content %}{% endblock %}
+
+  {% include "partials/cart_drawer.html" %}
+
+  <footer class="store-footer shell">
+    <div class="store-footer-inner footer-attribution flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] border-t border-[#8c5e34]/15 dark:border-[#c68a4c]/15 text-xs text-[#6e5849] dark:text-[#a89b91] text-center sm:text-start">
+      <p class="store-footer-copy">جميع الحقوق محفوظة © {% now "Y" %} مصنع وربة للأعمال الخشبية</p>
+      <div class="mijo-attribution flex items-center gap-2.5" dir="ltr">
+        <span class="mijo-credit text-xs font-medium tracking-wide text-[#6e5849]/90 dark:text-[#a89b91]/90">Powered by Mijo</span>
+        <a
+          href="https://mijo-tech.vercel.app/"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="زيارة موقع Mijo Tech"
+          class="mijo-btn group inline-flex items-center gap-1.5 px-4 py-2 min-h-[38px] rounded-full text-[11px] font-semibold text-[#c68a4c] bg-[#c68a4c]/10 border border-[#c68a4c]/30 hover:bg-[#c68a4c] hover:text-white dark:hover:text-[#0e0906] transition-all duration-300 shadow-sm hover:shadow-md hover:scale-105"
+        >
+          <span>Mijo Tech</span>
+          <svg class="w-3 h-3 transition-transform duration-300 group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="cart-toast" data-cart-toast role="status" aria-live="polite" hidden></div>
+
+  {% block scripts %}{% endblock %}
+  <script>
+    (() => {
+      "use strict";
+
+      const DIGIT_MAP = {
+        "٠": "0", "١": "1", "٢": "2", "٣": "3", "٤": "4",
+        "٥": "5", "٦": "6", "٧": "7", "٨": "8", "٩": "9",
+        "۰": "0", "۱": "1", "۲": "2", "۳": "3", "۴": "4",
+        "۵": "5", "۶": "6", "۷": "7", "۸": "8", "۹": "9"
+      };
+      const TECHNICAL_INPUT_SELECTOR = [
+        'input[type="email"]',
+        'input[type="tel"]',
+        'input[type="number"]',
+        'input[type="url"]',
+        'input[type="password"]',
+        ".ltr-input"
+      ].join(", ");
+
+      function normalizeDigits(value) {
+        return value.replace(/[٠-٩۰-۹]/g, (character) => DIGIT_MAP[character] || character);
+      }
+
+      function handleTechnicalInput(event) {
+        const field = event.target;
+        if (!(field instanceof HTMLInputElement) || !field.matches(TECHNICAL_INPUT_SELECTOR)) {
+          return;
+        }
+
+        const original = field.value;
+        const normalized = normalizeDigits(original);
+        if (normalized === original) return;
+
+        const start = field.selectionStart;
+        const end = field.selectionEnd;
+        field.value = normalized;
+
+        if (typeof start === "number" && typeof end === "number") {
+          try {
+            field.setSelectionRange(start, end);
+          } catch (error) {
+            /* Some input types (such as number) do not support selection ranges. */
+          }
+        }
+      }
+
+      document.addEventListener("input", handleTechnicalInput, true);
+      document.addEventListener("change", handleTechnicalInput, true);
+    })();
+  </script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const toggleBtn = document.getElementById("theme-toggle-btn");
+      const sunIcon = document.getElementById("sun-icon");
+      const moonIcon = document.getElementById("moon-icon");
+
+      function syncIcons() {
+        const isDark = document.documentElement.classList.contains("dark");
+        if (sunIcon && moonIcon) {
+          sunIcon.classList.toggle("hidden", !isDark);
+          moonIcon.classList.toggle("hidden", isDark);
+        }
+        if (toggleBtn) {
+          toggleBtn.setAttribute("aria-pressed", String(isDark));
+          toggleBtn.setAttribute("title", isDark ? "التبديل إلى المظهر الفاتح" : "التبديل إلى المظهر الداكن");
+        }
+      }
+
+      function syncThemeColor() {
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (!meta) return;
+        const isDark = document.documentElement.classList.contains("dark");
+        meta.setAttribute("content", isDark ? "#0e0906" : "#fcfaf7");
+      }
+
+      syncIcons();
+      syncThemeColor();
+
+      if (toggleBtn) {
+        toggleBtn.addEventListener("click", () => {
+          const isDark = document.documentElement.classList.contains("dark");
+          if (isDark) {
+            document.documentElement.classList.remove("dark");
+            document.documentElement.setAttribute("data-theme", "light");
+            try {
+              localStorage.setItem("warba_theme", "light");
+            } catch (error) {
+              /* Theme still switches when storage is unavailable. */
+            }
+          } else {
+            document.documentElement.classList.add("dark");
+            document.documentElement.setAttribute("data-theme", "dark");
+            try {
+              localStorage.setItem("warba_theme", "dark");
+            } catch (error) {
+              /* Theme still switches when storage is unavailable. */
+            }
+          }
+          syncIcons();
+          syncThemeColor();
+        });
+      }
+
+      window.addEventListener("storage", (event) => {
+        if (event.key !== "warba_theme") return;
+        const isDark = event.newValue === "dark";
+        document.documentElement.classList.toggle("dark", isDark);
+        document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+        syncIcons();
+        syncThemeColor();
+      });
+    });
+  </script>
+  <script>
+    (() => {
+      "use strict";
+
+      const drawer = document.querySelector("[data-cart-drawer]");
+      if (!drawer) return;
+
+      const badge = document.querySelector("[data-cart-count-badge]");
+      const badgeInline = drawer.querySelector("[data-cart-drawer-count]");
+      const body = drawer.querySelector("[data-cart-body]");
+      const footer = drawer.querySelector("[data-cart-footer]");
+      const toast = document.querySelector("[data-cart-toast]");
+      const triggers = () => document.querySelectorAll("[data-cart-open]");
+      const csrfToken =
+        document.querySelector('meta[name="csrf-token"]')?.content ||
+        document.cookie.split("; ").find((c) => c.startsWith("csrftoken="))?.split("=")[1] ||
+        "";
+
+      let lastFocused = null;
+      let toastTimer = null;
+
+      const urls = {
+        remove: drawer.dataset.cartRemoveUrl || "/cart/remove/__key__/",
+        update: drawer.dataset.cartUpdateUrl || "/cart/update/__key__/",
+      };
+
+      function endpoint(template, key) {
+        return template.replace("__key__", encodeURIComponent(key));
+      }
+
+      /* ------------------------------------------------------------ */
+      /* Toasts                                                        */
+      /* ------------------------------------------------------------ */
+      function showToast(message, tone = "success") {
+        if (!toast || !message) return;
+        toast.textContent = message;
+        toast.dataset.tone = tone;
+        toast.hidden = false;
+        requestAnimationFrame(() => toast.classList.add("is-visible"));
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => {
+          toast.classList.remove("is-visible");
+          window.setTimeout(() => { toast.hidden = true; }, 260);
+        }, 2600);
+      }
+
+      /* ------------------------------------------------------------ */
+      /* Open / close                                                  */
+      /* ------------------------------------------------------------ */
+      function focusables() {
+        return drawer.querySelectorAll(
+          'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        );
+      }
+
+      function setExpanded(value) {
+        triggers().forEach((trigger) => trigger.setAttribute("aria-expanded", String(value)));
+      }
+
+      function openDrawer() {
+        lastFocused = document.activeElement;
+        drawer.dataset.open = "true";
+        document.body.classList.add("cart-open");
+        setExpanded(true);
+        window.requestAnimationFrame(() => {
+          const first = drawer.querySelector(".cart-drawer-close");
+          first?.focus({ preventScroll: true });
+        });
+      }
+
+      function closeDrawer({ restoreFocus = true } = {}) {
+        if (drawer.dataset.open !== "true") return;
+        drawer.dataset.open = "false";
+        document.body.classList.remove("cart-open");
+        setExpanded(false);
+        if (restoreFocus && lastFocused instanceof HTMLElement) {
+          lastFocused.focus({ preventScroll: true });
+        }
+      }
+
+      document.addEventListener("click", (event) => {
+        if (event.target.closest("[data-cart-open]")) {
+          event.preventDefault();
+          openDrawer();
+          return;
+        }
+        if (event.target.closest("[data-cart-close]")) {
+          event.preventDefault();
+          closeDrawer();
+        }
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (drawer.dataset.open !== "true") return;
+
+        if (event.key === "Escape") {
+          event.preventDefault();
+          closeDrawer();
+          return;
+        }
+
+        if (event.key !== "Tab") return;
+        const items = Array.from(focusables()).filter((el) => el.offsetParent !== null);
+        if (!items.length) return;
+        const first = items[0];
+        const last = items[items.length - 1];
+
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      });
+
+      /* ------------------------------------------------------------ */
+      /* Rendering                                                     */
+      /* ------------------------------------------------------------ */
+      function el(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+      }
+
+      function svgIcon(paths) {
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("aria-hidden", "true");
+        paths.forEach((d) => {
+          const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          path.setAttribute("d", d);
+          svg.appendChild(path);
+        });
+        return svg;
+      }
+
+      function buildLine(item) {
+        const li = el("li", "cart-line");
+        li.dataset.cartLine = "";
+        li.dataset.itemKey = item.key;
+
+        const media = el("div", "cart-line-media");
+        if (item.thumbnail_url) {
+          const img = el("img");
+          img.src = item.thumbnail_url;
+          img.alt = item.title;
+          img.loading = "lazy";
+          img.decoding = "async";
+          media.appendChild(img);
+        } else {
+          const placeholder = el("span", "", "لا صورة");
+          placeholder.setAttribute("aria-hidden", "true");
+          media.appendChild(placeholder);
+        }
+
+        const main = el("div", "cart-line-main");
+
+        const title = el("h3", "cart-line-title");
+        const link = el("a", "", item.title);
+        link.href = item.url;
+        link.dir = "auto";
+        title.appendChild(link);
+
+        main.appendChild(title);
+
+        if (item.feature_name) {
+          const feature = el("span", "cart-feature-badge");
+          feature.dataset.cartFeature = "";
+          const mark = el("span", "", "◈");
+          mark.setAttribute("aria-hidden", "true");
+          const name = el("bdi", "", item.feature_name);
+          name.dir = "auto";
+          feature.append(mark, name);
+          main.appendChild(feature);
+        }
+
+        const pricing = el("div", "cart-line-pricing");
+
+        const unitWrap = el("span", "cart-line-unit");
+        const unit = el("bdi", "kwd-price", item.unit_price_display);
+        unit.dir = "ltr";
+        unit.dataset.cartUnit = "";
+        unitWrap.appendChild(unit);
+
+        const totalWrap = el("span", "cart-line-total");
+        const total = el("bdi", "kwd-price", item.line_total_display);
+        total.dir = "ltr";
+        total.dataset.cartLineTotal = "";
+        totalWrap.appendChild(total);
+
+        pricing.append(unitWrap, totalWrap);
+        main.appendChild(pricing);
+
+        const controls = el("div", "cart-line-controls");
+        const qty = el("div", "cart-qty");
+        qty.setAttribute("role", "group");
+        qty.setAttribute("aria-label", `تعديل كمية ${item.title}`);
+
+        const dec = el("button", "", "−");
+        dec.type = "button";
+        dec.dataset.cartDecrement = "";
+        dec.dataset.itemKey = item.key;
+        dec.setAttribute("aria-label", "إنقاص الكمية");
+        dec.disabled = item.quantity <= 1;
+
+        const output = el("output", "", String(item.quantity));
+        output.dataset.cartQuantity = "";
+        output.setAttribute("aria-live", "polite");
+
+        const inc = el("button", "", "+");
+        inc.type = "button";
+        inc.dataset.cartIncrement = "";
+        inc.dataset.itemKey = item.key;
+        inc.setAttribute("aria-label", "زيادة الكمية");
+        inc.disabled = item.quantity >= item.max_quantity;
+
+        qty.append(dec, output, inc);
+
+        const remove = el("button", "cart-line-remove");
+        remove.type = "button";
+        remove.dataset.cartRemove = "";
+        remove.dataset.itemKey = item.key;
+        remove.setAttribute("aria-label", `حذف ${item.title} من السلة`);
+        remove.appendChild(
+          svgIcon(["M4 7h16M9 7V5h6v2m-8 0 1 13h8l1-13M10 11v6M14 11v6"])
+        );
+        remove.appendChild(el("span", "", "حذف"));
+
+        controls.append(qty, remove);
+        main.appendChild(controls);
+        li.append(media, main);
+        return li;
+      }
+
+      function buildEmpty() {
+        const wrap = el("div", "cart-empty");
+        wrap.dataset.cartEmpty = "";
+
+        const mark = el("span", "cart-empty-mark");
+        mark.setAttribute("aria-hidden", "true");
+        mark.appendChild(
+          svgIcon([
+            "M6 8h12l-1.2 11.2a1.6 1.6 0 0 1-1.6 1.4H8.8a1.6 1.6 0 0 1-1.6-1.4z",
+            "M9 8V6.2a3 3 0 0 1 6 0V8",
+          ])
+        );
+
+        const heading = el("h3", "", "سلتك فارغة حالياً");
+        const copy = el("p", "", "تصفّح مجموعاتنا الخشبية واختر قطعة تناسب مساحتك.");
+
+        const cta = el("a", "cart-button cart-button-primary", "تصفح المنتجات");
+        cta.href = drawer.dataset.productListUrl || "/products/";
+
+        wrap.append(mark, heading, copy, cta);
+        return wrap;
+      }
+
+      function renderCart(payload) {
+        if (!payload || !Array.isArray(payload.items)) return;
+
+        const lines = payload.items;
+        body.replaceChildren();
+
+        if (lines.length) {
+          const list = el("ul", "cart-lines");
+          list.dataset.cartLines = "";
+          lines.forEach((item) => list.appendChild(buildLine(item)));
+          body.appendChild(list);
+        } else {
+          body.appendChild(buildEmpty());
+        }
+
+        footer.hidden = lines.length === 0;
+
+        const checkout = footer.querySelector("[data-cart-checkout]");
+        if (checkout) {
+          if (lines.length) {
+            checkout.removeAttribute("aria-disabled");
+            checkout.removeAttribute("tabindex");
+          } else {
+            checkout.setAttribute("aria-disabled", "true");
+            checkout.setAttribute("tabindex", "-1");
+          }
+        }
+
+        drawer.querySelectorAll("[data-cart-subtotal], [data-cart-total-display]").forEach((node) => {
+          node.textContent = payload.cart_total_display || "";
+        });
+
+        updateCounters(payload.cart_count);
+        drawer.dataset.cartTotal = payload.cart_total || "0.000";
+
+        document.dispatchEvent(
+          new CustomEvent("warba:cart-updated", { detail: payload })
+        );
+      }
+
+      function updateCounters(count) {
+        const safeCount = Number.isInteger(count) ? count : 0;
+        drawer.dataset.cartCount = String(safeCount);
+
+        if (badge) {
+          badge.textContent = String(safeCount);
+          badge.dataset.empty = safeCount === 0 ? "true" : "false";
+          badge.classList.remove("is-bumping");
+          void badge.offsetWidth;
+          badge.classList.add("is-bumping");
+        }
+        if (badgeInline) badgeInline.textContent = String(safeCount);
+
+        triggers().forEach((trigger) => {
+          const isOpen = drawer.dataset.open === "true";
+          trigger.setAttribute("aria-expanded", String(isOpen));
+          trigger.setAttribute(
+            "aria-label",
+            `فتح سلة المشتريات، ${safeCount} قطعة`
+          );
+        });
+      }
+
+      /* ------------------------------------------------------------ */
+      /* Requests                                                      */
+      /* ------------------------------------------------------------ */
+      async function post(url, data) {
+        const response = await fetch(url, {
+          method: "POST",
+          headers: {
+            "X-Requested-With": "XMLHttpRequest",
+            Accept: "application/json",
+            "X-CSRFToken": csrfToken,
+          },
+          body: data,
+          credentials: "same-origin",
+        });
+
+        let payload = null;
+        try {
+          payload = await response.json();
+        } catch {
+          payload = null;
+        }
+
+        if (!response.ok || !payload || payload.success === false) {
+          const message =
+            (payload && (payload.error || payload.message)) ||
+            "تعذّر تحديث السلة. حاول مرة أخرى.";
+          throw new Error(message);
+        }
+        return payload;
+      }
+
+      /* ------------------------------------------------------------ */
+      /* Quantity / removal                                            */
+      /* ------------------------------------------------------------ */
+      function currentQuantity(key) {
+        const scopes = [drawer, document.querySelector(".cart-page")].filter(Boolean);
+        for (const scope of scopes) {
+          const output = scope.querySelector(
+            `[data-cart-line][data-item-key="${CSS.escape(key)}"] [data-cart-quantity]`
+          );
+          if (output) return Number.parseInt(output.textContent, 10) || 0;
+        }
+        return 0;
+      }
+
+      async function changeQuantity(key, quantity) {
+        if (quantity < 1) return;
+        const data = new FormData();
+        data.set("quantity", String(quantity));
+        data.set("item_key", key);
+        try {
+          const payload = await post(endpoint(urls.update, key), data);
+          syncCart(payload);
+        } catch (error) {
+          showToast(error.message, "error");
+        }
+      }
+
+      async function removeLine(key) {
+        const data = new FormData();
+        data.set("item_key", key);
+        try {
+          const payload = await post(endpoint(urls.remove, key), data);
+          syncCart(payload);
+          showToast(payload.message || "تم حذف المنتج من السلة");
+        } catch (error) {
+          showToast(error.message, "error");
+        }
+      }
+
+      /* The standalone cart page re-renders itself from the drawer's snapshot
+         so both views stay in sync without a reload. */
+      function syncCart(payload) {
+        renderCart(payload);
+        const page = document.querySelector("[data-cart-page]");
+        if (page) renderCartPage(page, payload);
+      }
+
+      function renderCartPage(page, payload) {
+        const lines = Array.isArray(payload.items) ? payload.items : [];
+        const empty = page.querySelector("[data-cart-page-empty]");
+        const filled = page.querySelector("[data-cart-page-filled]");
+
+        if (!lines.length) {
+          if (empty) empty.hidden = false;
+          if (filled) filled.hidden = true;
+          return;
+        }
+        if (empty) empty.hidden = true;
+        if (filled) filled.hidden = false;
+
+        const keys = new Set(lines.map((item) => item.key));
+
+        // Drop rows whose line was removed in the drawer (or elsewhere).
+        page.querySelectorAll("[data-cart-line]").forEach((row) => {
+          if (!keys.has(row.dataset.itemKey)) row.remove();
+        });
+
+        lines.forEach((item) => {
+          const row = page.querySelector(
+            `[data-cart-line][data-item-key="${CSS.escape(item.key)}"]`
+          );
+          if (!row) return;
+          const qty = row.querySelector("[data-cart-quantity]");
+          if (qty) qty.textContent = String(item.quantity);
+          const total = row.querySelector("[data-cart-line-total]");
+          if (total) total.textContent = item.line_total_display;
+          const inc = row.querySelector("[data-cart-increment]");
+          if (inc) inc.disabled = item.quantity >= item.max_quantity;
+          const dec = row.querySelector("[data-cart-decrement]");
+          if (dec) dec.disabled = item.quantity <= 1;
+        });
+
+        page.querySelectorAll("[data-cart-page-subtotal], [data-cart-page-total]").forEach((node) => {
+          node.textContent = payload.cart_total_display || "";
+        });
+      }
+
+      document.addEventListener("click", (event) => {
+        const increment = event.target.closest("[data-cart-increment]");
+        if (increment) {
+          const key = increment.dataset.itemKey;
+          changeQuantity(key, currentQuantity(key) + 1);
+          return;
+        }
+
+        const decrement = event.target.closest("[data-cart-decrement]");
+        if (decrement) {
+          const key = decrement.dataset.itemKey;
+          changeQuantity(key, currentQuantity(key) - 1);
+          return;
+        }
+
+        const remove = event.target.closest(
+          "[data-cart-remove], [data-page-cart-remove]"
+        );
+        if (remove) {
+          event.preventDefault();
+          removeLine(remove.dataset.itemKey || remove.dataset.pageCartRemove);
+        }
+      });
+
+      /* ------------------------------------------------------------ */
+      /* Add to cart forms                                             */
+      /* ------------------------------------------------------------ */
+      async function submitAddForm(form, submitter) {
+        const data = new FormData(form);
+        if (submitter && submitter.name) data.set(submitter.name, submitter.value);
+
+        const button = submitter || form.querySelector('[type="submit"]');
+        if (button) {
+          button.disabled = true;
+          button.dataset.wasDisabled = "false";
+          button.setAttribute("aria-busy", "true");
+        }
+
+        try {
+          const payload = await post(form.action, data);
+          renderCart(payload);
+          showToast(payload.message || "تمت إضافة المنتج إلى السلة");
+          openDrawer();
+        } catch (error) {
+          showToast(error.message, "error");
+        } finally {
+          if (button) {
+            button.disabled = false;
+            button.removeAttribute("aria-busy");
+          }
+        }
+      }
+
+      document.addEventListener("submit", (event) => {
+        const form = event.target;
+        if (!(form instanceof HTMLFormElement) || !form.matches("[data-cart-form]")) return;
+
+        event.preventDefault();
+        submitAddForm(form, event.submitter);
+      });
+
+      /* ------------------------------------------------------------ */
+      /* Full-cart page buttons                                        */
+      /* ------------------------------------------------------------ */
+      // Expose the controller so the standalone cart page can reuse the requests.
+      window.WarbaCart = {
+        renderCart,
+        updateCounters,
+        changeQuantity,
+        removeLine,
+        showToast,
+        openDrawer,
+        closeDrawer,
+      };
+
+      // Keep the badge fresh when the browser restores a bfcache snapshot.
+      window.addEventListener("pageshow", (event) => {
+        if (!event.persisted) return;
+        closeDrawer({ restoreFocus: false });
+      });
+    })();
+  </script>
+</body>
+</html>

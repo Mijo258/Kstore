@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+{% load static currency_tags %}
+
+{% block title %}{{ product.title }} | مصنع وربة{% endblock %}
+
+{% block extra_head %}
+  {% if product.description %}
+    <meta name="description" content="{{ product.description|striptags|truncatechars:150 }}">
+  {% endif %}
+  {% if model_3d %}{% include "includes/three_importmap.html" %}{% endif %}
+{% endblock %}
+
+{% block content %}
+  <main class="shell storefront-main product-detail" aria-labelledby="product-title">
+    <a class="catalog-return" href="{% url 'product_list' %}"><span aria-hidden="true">→</span> العودة إلى المنتجات</a>
+
+    <div class="product-layout">
+      <div class="product-information">
+        <div class="product-meta">
+          <a class="category-badge" href="{% url 'product_list' %}?category={{ product.category.slug|urlencode }}">{{ product.category.name }}</a>
+          <span class="stock-status{% if not product.stock_quantity %} is-out-of-stock{% endif %}">
+            {% if product.stock_quantity %}متوفر{% else %}نفد المخزون{% endif %}
+          </span>
+        </div>
+        <h1 id="product-title" dir="auto">{{ product.title }}</h1>
+        <div class="product-price">
+          <bdi class="kwd-price font-heading" dir="ltr">{{ product.effective_price|kwd_price }}</bdi>
+          {% if product.effective_price < product.price %}
+            <del><bdi class="kwd-price" dir="ltr">{{ product.price|kwd_price }}</bdi></del>
+          {% endif %}
+        </div>
+        {% if product.description %}
+          <div class="product-description" dir="auto">{{ product.description|linebreaks }}</div>
+        {% endif %}
+
+        <form
+          class="product-cart-form"
+          method="post"
+          action="{% url 'cart_add' product.pk %}"
+          data-cart-form
+        >
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+
+          {% if features %}
+            <fieldset class="feature-picker">
+              <legend>اختر التشطيب أو الإضافة</legend>
+              <div class="feature-options">
+                <label class="feature-option">
+                  <input type="radio" name="feature_id" value="base" checked>
+                  <span class="feature-option-body">
+                    <span class="feature-option-name">التشطيب الأساسي</span>
+                    <span class="feature-option-price">
+                      <bdi class="kwd-price" dir="ltr">{{ product.effective_price|kwd_price }}</bdi>
+                    </span>
+                  </span>
+                </label>
+                {% for feature in features %}
+                  <label class="feature-option">
+                    <input type="radio" name="feature_id" value="{{ feature.pk }}">
+                    <span class="feature-option-body">
+                      <span class="feature-option-name" dir="auto">{{ feature.name }}</span>
+                      <span class="feature-option-price">
+                        <bdi class="kwd-price" dir="ltr">{{ feature.additional_price|kwd_price }}</bdi>
+                        <small>إضافة</small>
+                      </span>
+                    </span>
+                  </label>
+                {% endfor %}
+              </div>
+            </fieldset>
+          {% endif %}
+
+          <div class="product-cart-actions">
+            <div class="cart-qty" role="group" aria-label="كمية {{ product.title }}">
+              <button
+                type="button"
+                data-product-qty-decrement
+                aria-label="إنقاص الكمية"
+                {% if product.stock_quantity == 0 %}disabled{% endif %}
+              >−</button>
+              <output data-product-qty aria-live="polite">1</output>
+              <button
+                type="button"
+                data-product-qty-increment
+                aria-label="زيادة الكمية"
+                {% if product.stock_quantity == 0 %}disabled{% endif %}
+              >+</button>
+            </div>
+            <input type="hidden" name="quantity" value="1" data-product-qty-input>
+            <button
+              class="store-button store-button-primary add-to-cart-button"
+              type="submit"
+              {% if not product.stock_quantity %}disabled aria-disabled="true"{% endif %}
+            >
+              {% if product.stock_quantity %}أضف إلى السلة{% else %}نفد المخزون{% endif %}
+            </button>
+          </div>
+        </form>
+
+        {% if product.vendor.email %}
+          <a class="store-button store-button-primary contact-button" href="mailto:{{ product.vendor.email|urlencode:'@' }}?subject={{ product.title|urlencode:'' }}">تواصل مع البائع</a>
+        {% endif %}
+      </div>
+
+      <section class="product-gallery" aria-label="معرض المنتج" data-product-gallery>
+        <div class="gallery-stage">
+          <div class="gallery-panel" id="product-images" data-image-panel>
+            {% if images %}
+              <img src="{{ images.0.url }}" alt="{{ product.title }}" fetchpriority="high">
+            {% else %}
+              <p class="gallery-message">لا توجد صور لهذا المنتج.</p>
+            {% endif %}
+          </div>
+          {% if model_3d %}
+            <div class="gallery-panel" id="product-model" data-model-panel hidden>
+              <canvas tabindex="0" aria-label="معاينة ثلاثية الأبعاد. استخدم مفاتيح الأسهم للتدوير، وزائد وناقص للتكبير والتصغير." hidden></canvas>
+              <p class="gallery-message" role="status" data-model-status></p>
+            </div>
+          {% endif %}
+        </div>
+        {% if images|length > 1 or model_3d %}
+          <div class="gallery-controls">
+            {% if images|length > 1 %}
+              <div class="gallery-thumbnails" role="group" aria-label="صور المنتج">
+                {% for image in images %}
+                  <a class="gallery-thumbnail" href="{{ image.url }}" aria-label="عرض الصورة {{ forloop.counter }}" data-gallery-image{% if forloop.first %} aria-current="true"{% endif %}>
+                    <img src="{{ image.url }}" alt="" loading="lazy" decoding="async">
+                  </a>
+                {% endfor %}
+              </div>
+            {% endif %}
+            {% if model_3d %}
+              <button class="store-button" type="button" aria-controls="product-model" aria-pressed="false" data-model-toggle data-model-url="{{ model_3d.url }}" hidden>عرض ثلاثي الأبعاد</button>
+            {% endif %}
+          </div>
+        {% endif %}
+      </section>
+    </div>
+
+    {% if specifications %}
+      <section class="product-specifications" aria-labelledby="specification-title">
+        <h2 id="specification-title">المواصفات</h2>
+        <table class="specification-table" aria-labelledby="specification-title">
+          <tbody>
+            {% for specification in specifications %}
+              <tr>
+                <th scope="row"><bdi>{{ specification.spec_name }}</bdi></th>
+                <td><bdi>{{ specification.spec_value }}</bdi></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </section>
+    {% endif %}
+  </main>
+{% endblock %}
+
+{% block scripts %}
+  <script>
+    (() => {
+      const form = document.querySelector("[data-cart-form]");
+      if (!form) return;
+
+      const output = form.querySelector("[data-product-qty]");
+      const input = form.querySelector("[data-product-qty-input]");
+      const max = Number.parseInt(
+        "{{ product.stock_quantity|escapejs }}",
+        10
+      ) || 1;
+
+      function setQuantity(value) {
+        const next = Math.min(Math.max(value, 1), max);
+        output.textContent = String(next);
+        input.value = String(next);
+        form.querySelector("[data-product-qty-decrement]").disabled = next <= 1;
+        form.querySelector("[data-product-qty-increment]").disabled = next >= max;
+      }
+
+      form.querySelector("[data-product-qty-increment]").addEventListener("click", () => {
+        setQuantity((Number.parseInt(output.textContent, 10) || 1) + 1);
+      });
+
+      form.querySelector("[data-product-qty-decrement]").addEventListener("click", () => {
+        setQuantity((Number.parseInt(output.textContent, 10) || 1) - 1);
+      });
+
+      setQuantity(1);
+    })();
+  </script>
+  {% if images|length > 1 or model_3d %}
+    <script type="module" src="{% static 'store/product-gallery.js' %}"></script>
+  {% endif %}
+{% endblock %}

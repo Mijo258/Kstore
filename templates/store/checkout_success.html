@@ -1,0 +1,344 @@
+{% extends "base.html" %}
+{% load currency_tags %}
+
+{% block title %}تأكيد الطلب {{ order.order_number }} | مصنع وربة{% endblock %}
+
+{% block body_class %}min-h-screen bg-[#fcfaf7] text-[#1a120c] dark:bg-[#0e0906] dark:text-[#fbf8f5]{% endblock %}
+
+{% block theme_head %}
+  <meta name="robots" content="noindex, nofollow">
+{% endblock %}
+
+{% block extra_head %}
+  <style>
+    :root[dir="rtl"]:not(.dark) .storefront-main [class*="bg-[#1a120c]"],
+    :root[dir="rtl"]:not(.dark) .storefront-main [class*="bg-[#0e0906]"],
+    :root[dir="rtl"]:not(.dark) .storefront-main [class*="bg-[#140d08]"] {
+      background-color: rgb(255 255 255 / .72) !important;
+    }
+    :root[dir="rtl"]:not(.dark) .storefront-main {
+      background:
+        radial-gradient(ellipse 70% 45% at 85% -5%, rgba(198, 138, 76, .16), transparent 60%),
+        radial-gradient(ellipse 55% 40% at 0% 35%, rgba(229, 184, 105, .12), transparent 65%),
+        #fcfaf7 !important;
+    }
+    :root[dir="rtl"]:not(.dark) .storefront-main [class*="text-[#fbf8f5]"] { color: #1a120c !important; }
+    :root[dir="rtl"]:not(.dark) .storefront-main [class*="text-[#a89b91]"] { color: #6e5849 !important; }
+    :root[dir="rtl"]:not(.dark) .storefront-main [class*="text-[#e5b869]"],
+    :root[dir="rtl"]:not(.dark) .storefront-main [class*="text-[#c68a4c]"] { color: #8c5e34 !important; }
+    :root[dir="rtl"]:not(.dark) .storefront-main [class*="text-[#d9c3ab]"] { color: #5f4633 !important; }
+    :root[dir="rtl"]:not(.dark) .storefront-main [class*="text-[#c0ceaa]"] { color: #2f6b4f !important; }
+    :root[dir="rtl"]:not(.dark) .storefront-main [class*="border-[#c68a4c]"],
+    :root[dir="rtl"]:not(.dark) .storefront-main [class*="border-[#e5b869]"] {
+      border-color: rgb(140 94 52 / .26) !important;
+    }
+    :root[dir="rtl"]:not(.dark) .storefront-main [class*="bg-[#c68a4c]/"],
+    :root[dir="rtl"]:not(.dark) .storefront-main [class*="bg-[#e5b869]/"] {
+      background-color: rgb(198 138 76 / .14) !important;
+    }
+  </style>
+{% endblock %}
+
+{% block content %}
+  <main
+    class="storefront-main min-h-screen text-[#1a120c] dark:text-[#fbf8f5]"
+    dir="rtl"
+    style="background:
+      radial-gradient(ellipse 70% 45% at 85% -5%, rgba(198, 138, 76, .16), transparent 60%),
+      radial-gradient(ellipse 55% 40% at 0% 35%, rgba(229, 184, 105, .07), transparent 65%),
+      #fcfaf7;"
+  >
+    <div class="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 lg:px-8 lg:py-16">
+      {% if order.status == 'cancelled' %}
+        <section class="overflow-hidden rounded-3xl border border-[#e6a58a]/40 bg-[#1a120c]/85 text-center shadow-[0_30px_80px_-45px_rgba(0,0,0,0.95)] backdrop-blur-xl">
+          <div class="h-1 w-full bg-gradient-to-l from-[#e6a58a] via-[#c68a4c] to-transparent"></div>
+          <div class="px-5 py-9 sm:px-8">
+            <span class="mx-auto grid h-16 w-16 place-items-center rounded-full border border-[#e6a58a]/45 bg-[#e6a58a]/10 text-[#e6a58a]">
+              <svg class="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="m8.5 8.5 7 7m0-7-7 7"/>
+              </svg>
+            </span>
+            <p class="mt-5 text-[11px] font-bold uppercase tracking-[0.25em] text-[#c68a4c]">مصنع وربة</p>
+            <h1 class="mt-2 text-3xl leading-tight sm:text-4xl">لم يكتمل الطلب</h1>
+            <p class="mx-auto mt-3 max-w-xl text-sm leading-7 text-[#a89b91]">
+              تم إلغاء عملية الدفع وإعادة القطع المطلوبة إلى المخزون. يمكنك إنشاء
+              طلب جديد في أي وقت، وسيسعد فريق الورشة بمساعدتك.
+            </p>
+            <p class="mt-4 inline-flex items-center gap-2 rounded-full border border-[#c68a4c]/25 bg-[#0e0906]/60 px-4 py-2 text-xs text-[#d9c3ab]">
+              رقم الطلب:
+              <bdi class="font-bold tracking-wide text-[#e5b869]" dir="ltr">{{ order.order_number }}</bdi>
+            </p>
+          </div>
+        </section>
+      {% else %}
+        <section class="overflow-hidden rounded-3xl border border-[#c68a4c]/25 bg-[#1a120c]/85 text-center shadow-[0_30px_80px_-45px_rgba(0,0,0,0.95)] backdrop-blur-xl">
+          <div class="h-1 w-full bg-gradient-to-l from-[#e5b869] via-[#c68a4c] to-transparent"></div>
+          <div class="px-5 py-9 sm:px-8">
+            <span class="mx-auto grid h-16 w-16 place-items-center rounded-full border border-[#c0ceaa]/45 bg-[#c0ceaa]/10 text-[#c0ceaa]">
+              <svg class="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="m5 12.5 4.2 4.2L19 7"/>
+              </svg>
+            </span>
+            <p class="mt-5 text-[11px] font-bold uppercase tracking-[0.25em] text-[#c68a4c]">مصنع وربة</p>
+            <h1 class="mt-2 text-3xl leading-tight sm:text-4xl">
+              {% if order.payment_status == 'paid' %}تم الدفع واستلام طلبك{% else %}تم استلام طلبك بنجاح{% endif %}
+            </h1>
+            <p class="mx-auto mt-3 max-w-xl text-sm leading-7 text-[#a89b91]">
+              {% if order.payment_status == 'paid' %}
+                شكراً لثقتك بنا. انتقل طلبك الآن إلى فريق الورشة للبدء في التجهيز،
+                وسيتواصل معك المندوب لتأكيد موعد التوصيل والتركيب.
+              {% else %}
+                شكراً لثقتك بنا. سيتواصل معك فريق الورشة عبر واتساب لتأكيد تفاصيل
+                التوصيل والتركيب، ويُرجى إبقاء هاتفك متاحاً.
+              {% endif %}
+            </p>
+
+            <div class="mt-6 flex flex-wrap items-center justify-center gap-2">
+              <span class="inline-flex items-center gap-2 rounded-full border border-[#c68a4c]/25 bg-[#0e0906]/60 px-4 py-2 text-xs text-[#d9c3ab]">
+                رقم الطلب:
+                <bdi class="font-bold tracking-wide text-[#e5b869]" dir="ltr">{{ order.order_number }}</bdi>
+              </span>
+              <span class="inline-flex items-center gap-1.5 rounded-full border border-[#c68a4c]/30 bg-[#c68a4c]/10 px-3 py-2 text-xs text-[#e5b869]">
+                {{ order.get_status_display }}
+              </span>
+              {% if order.payment_status == 'paid' %}
+                <span class="inline-flex items-center gap-1.5 rounded-full border border-[#c0ceaa]/35 bg-[#c0ceaa]/10 px-3 py-2 text-xs text-[#c0ceaa]">
+                  مدفوع
+                </span>
+              {% elif order.payment_status == 'failed' %}
+                <span class="inline-flex items-center gap-1.5 rounded-full border border-[#e6a58a]/40 bg-[#e6a58a]/10 px-3 py-2 text-xs text-[#e6a58a]">
+                  فشل الدفع
+                </span>
+              {% else %}
+                <span class="inline-flex items-center gap-1.5 rounded-full border border-[#e5b869]/35 bg-[#e5b869]/10 px-3 py-2 text-xs text-[#e5b869]">
+                  بانتظار الدفع
+                </span>
+              {% endif %}
+            </div>
+          </div>
+        </section>
+      {% endif %}
+
+      <div class="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+        <div class="flex min-w-0 flex-col gap-6 lg:col-span-7">
+          <section class="rounded-3xl border border-[#c68a4c]/20 bg-[#1a120c]/75 p-5 shadow-[0_26px_70px_-40px_rgba(0,0,0,0.95)] backdrop-blur-xl sm:p-6">
+            <header class="flex items-center justify-between gap-3 border-b border-[#c68a4c]/15 pb-4">
+              <h2 class="text-xl leading-tight">تفاصيل القطع</h2>
+              <span class="rounded-full border border-[#e5b869]/35 bg-[#e5b869]/10 px-3 py-1 text-xs font-bold text-[#e5b869]">
+                {{ order_items|length }} بند
+              </span>
+            </header>
+
+            <ul class="divide-y divide-[#c68a4c]/10">
+              {% for item in order_items %}
+                <li class="flex gap-3 py-4">
+                  <div class="h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-[#c68a4c]/20 bg-[#0e0906]">
+                    {% if item.product.image_assets %}
+                      <img
+                        class="h-full w-full object-cover"
+                        src="{{ item.product.image_assets.0.image.url }}"
+                        alt="{{ item.product_title }}"
+                        loading="lazy"
+                        decoding="async"
+                      >
+                    {% else %}
+                      <span class="grid h-full w-full place-items-center text-[10px] text-[#a89b91]" aria-hidden="true">لا صورة</span>
+                    {% endif %}
+                  </div>
+
+                  <div class="min-w-0 flex-1">
+                    <p class="font-heading text-base leading-6" dir="auto">{{ item.product_title }}</p>
+
+                    {% if item.selected_features.feature_name %}
+                      <span class="mt-1.5 inline-flex items-center gap-1.5 rounded-full border border-[#c68a4c]/30 bg-[#c68a4c]/10 px-2 py-0.5 text-[10px] text-[#e5b869]">
+                        <span aria-hidden="true">◈</span>
+                        <bdi dir="auto">{{ item.selected_features.feature_name }}</bdi>
+                      </span>
+                    {% endif %}
+
+                    <div class="mt-2 flex items-center justify-between gap-2 text-xs text-[#a89b91]">
+                      <span class="whitespace-nowrap">
+                        {{ item.quantity }} ×
+                        <bdi class="kwd-price" dir="ltr">{{ item.unit_price|kwd_price }}</bdi>
+                      </span>
+                      <bdi class="kwd-price text-sm font-bold text-[#e5b869]" dir="ltr">{{ item.line_total|kwd_price }}</bdi>
+                    </div>
+                  </div>
+                </li>
+              {% empty %}
+                <li class="py-6 text-center text-sm text-[#a89b91]">لا توجد بنود مسجلة لهذا الطلب.</li>
+              {% endfor %}
+            </ul>
+          </section>
+
+          <section class="rounded-3xl border border-[#c68a4c]/20 bg-[#1a120c]/75 p-5 shadow-[0_26px_70px_-40px_rgba(0,0,0,0.95)] backdrop-blur-xl sm:p-6">
+            <header class="flex items-center gap-3 border-b border-[#c68a4c]/15 pb-4">
+              <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-[#e5b869]/40 bg-[#e5b869]/10 text-[#e5b869]">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                  <path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11Z"/>
+                  <circle cx="12" cy="10" r="2.4"/>
+                </svg>
+              </span>
+              <div>
+                <h2 class="text-xl leading-tight">عنوان التوصيل</h2>
+                <p class="mt-0.5 text-xs text-[#a89b91]">العنوان المسجل لهذا الطلب</p>
+              </div>
+            </header>
+
+            <div class="mt-4 grid gap-3 text-sm sm:grid-cols-2">
+              <div class="sm:col-span-2">
+                <p class="text-[11px] text-[#a89b91]">المحافظة</p>
+                <p class="mt-0.5 font-bold">{{ order.get_governorate_display }}</p>
+              </div>
+              <div>
+                <p class="text-[11px] text-[#a89b91]">المنطقة</p>
+                <p class="mt-0.5">{{ order.area }}</p>
+              </div>
+              <div>
+                <p class="text-[11px] text-[#a89b91]">القطعة</p>
+                <p class="mt-0.5">{{ order.block }}</p>
+              </div>
+              <div>
+                <p class="text-[11px] text-[#a89b91]">الشارع</p>
+                <p class="mt-0.5">{{ order.street }}</p>
+              </div>
+              <div>
+                <p class="text-[11px] text-[#a89b91]">المبنى / المنزل</p>
+                <p class="mt-0.5">{{ order.building_house }}</p>
+              </div>
+              {% if order.apartment_floor %}
+                <div>
+                  <p class="text-[11px] text-[#a89b91]">الدور / الشقة</p>
+                  <p class="mt-0.5">{{ order.apartment_floor }}</p>
+                </div>
+              {% endif %}
+              <div class="sm:col-span-2">
+                <p class="text-[11px] text-[#a89b91]">رقم الهاتف</p>
+                <p class="mt-0.5" dir="ltr">{{ order.phone_number }}</p>
+              </div>
+              {% if order.delivery_notes %}
+                <div class="sm:col-span-2 rounded-xl border border-[#c68a4c]/15 bg-[#0e0906]/50 p-3">
+                  <p class="text-[11px] text-[#a89b91]">تعليمات الورشة / التوصيل</p>
+                  <p class="mt-1 text-xs leading-6 text-[#d9c3ab]">{{ order.delivery_notes|linebreaksbr }}</p>
+                </div>
+              {% endif %}
+            </div>
+          </section>
+        </div>
+
+        <aside class="flex min-w-0 flex-col gap-6 lg:col-span-5">
+          <section class="overflow-hidden rounded-3xl border border-[#c68a4c]/25 bg-[#1a120c]/85 shadow-[0_30px_80px_-45px_rgba(0,0,0,0.95)] backdrop-blur-xl">
+            <header class="border-b border-[#c68a4c]/15 px-5 py-4">
+              <h2 class="text-xl leading-tight">ملخص الدفع</h2>
+              <p class="mt-0.5 text-[11px] text-[#a89b91]">بيانات هذا الطلب</p>
+            </header>
+
+            <div class="space-y-3 px-5 py-4 text-sm">
+              <div class="flex items-center justify-between gap-3 text-[#a89b91]">
+                <span>طريقة الدفع</span>
+                <span class="font-bold text-[#fbf8f5]">{{ order.get_payment_method_display }}</span>
+              </div>
+              <div class="flex items-center justify-between gap-3 text-[#a89b91]">
+                <span>حالة الدفع</span>
+                <span class="font-bold text-[#fbf8f5]">{{ order.get_payment_status_display }}</span>
+              </div>
+              <div class="flex items-center justify-between gap-3 text-[#a89b91]">
+                <span>رقم الطلب</span>
+                <bdi class="font-bold tracking-wide text-[#e5b869]" dir="ltr">{{ order.order_number }}</bdi>
+              </div>
+              {% if order.transaction_id %}
+                <div class="flex items-center justify-between gap-3 text-[#a89b91]">
+                  <span>معرّف العملية</span>
+                  <bdi class="truncate text-[11px] text-[#d9c3ab]" dir="ltr">{{ order.transaction_id }}</bdi>
+                </div>
+              {% endif %}
+            </div>
+
+            <div class="space-y-3 border-t border-[#c68a4c]/15 px-5 py-4 text-sm">
+              <div class="flex items-center justify-between gap-3 text-[#a89b91]">
+                <span>المجموع الفرعي</span>
+                <bdi class="kwd-price font-bold text-[#fbf8f5]" dir="ltr">{{ order.subtotal|kwd_price }}</bdi>
+              </div>
+              <div class="flex items-center justify-between gap-3 text-[#a89b91]">
+                <span>رسوم التوصيل والتركيب</span>
+                {% if order.delivery_fee == 0 %}
+                  <span class="rounded-full border border-[#c0ceaa]/35 bg-[#c0ceaa]/10 px-2 py-0.5 text-[11px] font-bold text-[#c0ceaa]">مجاني</span>
+                {% else %}
+                  <bdi class="kwd-price font-bold text-[#fbf8f5]" dir="ltr">{{ order.delivery_fee|kwd_price }}</bdi>
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="border-t border-[#e5b869]/25 bg-gradient-to-l from-[#e5b869]/10 via-[#c68a4c]/5 to-transparent px-5 py-4">
+              <div class="flex items-end justify-between gap-3">
+                <div>
+                  <p class="text-sm font-bold">المجموع الإجمالي</p>
+                  <p class="mt-0.5 text-[11px] text-[#a89b91]">شامل التوصيل والتركيب</p>
+                </div>
+                <bdi class="kwd-price text-2xl font-bold leading-none text-[#e5b869]" dir="ltr">{{ order.total_price|kwd_price }}</bdi>
+              </div>
+            </div>
+
+            <div class="space-y-2 px-5 pb-5">
+              {% if can_simulate_payment %}
+                <a
+                  class="flex w-full items-center justify-center gap-2 rounded-2xl border border-[#f3ce8a]/50 bg-gradient-to-l from-[#e5b869] via-[#d8a25e] to-[#c68a4c] px-5 py-3.5 text-sm font-bold text-[#1a120c] shadow-[0_18px_40px_-18px_rgba(229,184,105,0.55)] transition hover:brightness-105"
+                  href="{% url 'simulated_payment' order.order_number %}"
+                >
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <rect x="3" y="5.5" width="18" height="13" rx="2.2"/>
+                    <path d="M3 9.5h18"/>
+                  </svg>
+                  إتمام الدفع الآن
+                </a>
+              {% endif %}
+
+              <a
+                class="flex w-full items-center justify-center gap-2 rounded-2xl border border-[#c68a4c]/25 bg-[#0e0906]/50 px-5 py-3 text-sm font-bold text-[#e5b869] transition hover:border-[#c68a4c]/45 hover:bg-[#0e0906]/80"
+                href="{% url 'product_list' %}"
+              >
+                متابعة التسوق
+              </a>
+              <a
+                class="flex w-full items-center justify-center gap-2 px-5 py-2 text-xs text-[#a89b91] transition hover:text-[#e5b869]"
+                href="{% url 'home' %}"
+              >
+                العودة إلى الرئيسية
+              </a>
+            </div>
+          </section>
+
+          {% if order.status != 'cancelled' %}
+            <section class="rounded-3xl border border-[#c68a4c]/20 bg-[#1a120c]/70 p-5 backdrop-blur-xl">
+              <h2 class="text-lg leading-tight">ماذا بعد؟</h2>
+              <ol class="mt-4 space-y-4 text-sm">
+                <li class="flex gap-3">
+                  <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-[#e5b869]/40 bg-[#e5b869]/10 text-xs font-bold text-[#e5b869]">١</span>
+                  <div>
+                    <p class="font-bold">تأكيد الطلب</p>
+                    <p class="mt-0.5 text-xs leading-6 text-[#a89b91]">يتواصل معك فريق الورشة عبر واتساب لتأكيد التفاصيل.</p>
+                  </div>
+                </li>
+                <li class="flex gap-3">
+                  <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-[#e5b869]/40 bg-[#e5b869]/10 text-xs font-bold text-[#e5b869]">٢</span>
+                  <div>
+                    <p class="font-bold">التصنيع والتجهيز</p>
+                    <p class="mt-0.5 text-xs leading-6 text-[#a89b91]">تُجهّز القطعة وتُنهى التشطيبات في الورشة بعناية.</p>
+                  </div>
+                </li>
+                <li class="flex gap-3">
+                  <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-[#e5b869]/40 bg-[#e5b869]/10 text-xs font-bold text-[#e5b869]">٣</span>
+                  <div>
+                    <p class="font-bold">التوصيل والتركيب</p>
+                    <p class="mt-0.5 text-xs leading-6 text-[#a89b91]">يصل الفريق في الموعد المتفق عليه لإتمام التركيب.</p>
+                  </div>
+                </li>
+              </ol>
+            </section>
+          {% endif %}
+        </aside>
+      </div>
+    </div>
+  </main>
+{% endblock %}

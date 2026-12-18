@@ -1,0 +1,7 @@
+{% url 'product_list' as catalog_url %}
+<nav class="category-nav" aria-label="أقسام المنتجات">
+  <a class="category-pill" href="{{ catalog_url }}"{% if show_current and not active_category %} aria-current="page"{% endif %}>كل المنتجات</a>
+  {% for category in categories %}
+    <a class="category-pill" href="{{ catalog_url }}?category={{ category.slug|urlencode }}"{% if show_current and category == active_category %} aria-current="page"{% endif %}>{{ category.name }}</a>
+  {% endfor %}
+</nav>

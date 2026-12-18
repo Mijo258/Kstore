@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}مصنع وربة | للأعمال الخشبية {% endblock %}
+
+{% block extra_head %}
+  <meta name="description" content="مصنع وربة للأعمال الخشبية . اكتشف مجموعات الأثاث والقطع الخشبية أو اطلب تصميماً بمقاساتك.">
+  <link rel="stylesheet" href="{% static 'store/wood-hero.css' %}">
+  <style>
+    .whatsapp-cta-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .6rem;
+      margin-block-start: 1rem;
+      background: #c68a4c;
+      color: #ffffff;
+      border: 1px solid #c68a4c;
+      border-radius: 999px;
+      padding: .85rem 2rem;
+      min-height: 44px;
+      font-weight: 500;
+      box-shadow: 0 14px 30px -14px rgb(198 138 76 / .65);
+      transition: background-color .3s ease, transform .2s ease, box-shadow .3s ease;
+    }
+    .whatsapp-cta-btn:hover {
+      background: #b0783d;
+      border-color: #b0783d;
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+    .whatsapp-cta-icon { inline-size: 20px; block-size: 20px; flex: none; }
+    #hero-container {
+      min-height: 100dvh;
+    }
+    #hero-store-content {
+      box-sizing: border-box;
+      width: 100%;
+      max-width: 36rem;
+      margin-inline: auto;
+      padding-inline: 1rem;
+    }
+    #intro-controls {
+      box-sizing: border-box;
+      padding-inline: 1rem;
+    }
+    .hero-actions {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: .75rem;
+      width: 100%;
+    }
+    .hero-actions .store-button {
+      width: 100%;
+      min-height: 48px;
+      padding: .85rem 1.25rem;
+      font-size: 1rem;
+      box-sizing: border-box;
+    }
+    @media (min-width: 640px) {
+      #hero-store-content {
+        width: min(100% - clamp(2rem, 8vw, 8rem), 1328px);
+        max-width: 1328px;
+        padding-inline: 0;
+      }
+      #intro-controls {
+        padding-inline: 0;
+      }
+      .hero-actions {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        width: auto;
+      }
+      .hero-actions .store-button {
+        width: auto;
+        min-height: 44px;
+        padding: .6rem 1.5rem;
+        font-size: 1.05rem;
+      }
+    }
+    @media (max-width: 767.98px) {
+      #hero-store-content {
+        padding-block: 7rem clamp(1.5rem, 5vh, 3rem);
+      }
+      #hero-title {
+        font-size: clamp(2.2rem, 11vw, 3.4rem);
+      }
+    }
+  </style>
+  <script>
+    if (!location.hash && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.documentElement.classList.add("intro-playing");
+    }
+  </script>
+{% endblock %}
+
+{% block content %}
+  <main class="storefront-main" dir="rtl">
+    <section id="hero-container" class="relative isolate w-full h-[90dvh] md:h-[100dvh] overflow-hidden bg-[#0e0906]" aria-labelledby="hero-title">
+      <img class="hero-media absolute" src="{% static 'images/final_still.webp' %}" width="1920" height="1080" alt="" fetchpriority="high">
+      <video id="intro-video" class="hero-media absolute inset-0 w-full h-full object-cover"
+             data-src="{% static 'videos/hero_wood.mp4' %}" poster="{% static 'images/final_still.webp' %}"
+             autoplay muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
+      <div class="hero-scrim absolute inset-0 bg-gradient-to-t from-[#0e0906] via-transparent to-black/40" aria-hidden="true"></div>
+
+      <div id="intro-controls" class="absolute inset-inline-0 top-[calc(env(safe-area-inset-top)+1rem)] z-10 flex items-center justify-between gap-2 px-4 md:px-8" hidden>
+        <button id="skip-intro-btn" class="intro-control" type="button" aria-controls="intro-video">
+          تخطي المقدمة
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5m6-6-6 6 6 6"/></svg>
+        </button>
+        <button id="toggle-sound-btn" class="intro-control" type="button" aria-controls="intro-video" data-muted="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 9h4l5-4v14l-5-4H3z"/>
+            <path class="sound-off" d="m16 10 5 5m0-5-5 5"/>
+            <path class="sound-on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.7 7.7 0 0 1 0 11"/>
+          </svg>
+          <span>تشغيل الصوت</span>
+        </button>
+      </div>
+
+      <div id="hero-store-content" class="shell relative px-4 max-w-xl mx-auto">
+        <p class="hero-badge">أعمال خشبية منذ ١٩٨٤</p>
+        <h1 id="hero-title" tabindex="-1">مصنع وربة <span>• أصالة الخشب وعراقة الصنعة</span></h1>
+        <p class="hero-description">من طاولات الكيرم إلى أثاث الضيافة، نصنع من الخشب الطبيعي قطعاً تناسب بيتك ومقاساته.</p>
+        <div class="hero-actions flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-4 sm:gap-4">
+          <a class="store-button store-button-primary w-full sm:w-auto py-4 sm:py-3 text-base" href="{% url 'product_list' %}">استكشف الكتالوج الكامل</a>
+          <a class="store-button hero-outline w-full sm:w-auto py-4 sm:py-3 text-base" href="#commission">طلب تفصيل وتصميم خاص</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="store-sections">
+      <section id="collections" class="shell store-collections" aria-labelledby="collections-title">
+        <h2 id="collections-title">المجموعات</h2>
+        {% include "includes/category_navigation.html" with categories=categories only %}
+      </section>
+      <section class="shell store-featured" aria-labelledby="featured-title">
+        <h2 id="featured-title">القطع المميزة</h2>
+        <div class="product-grid">
+          {% for product in products %}
+            {% include "includes/product_card.html" with product=product csrf_token=csrf_token only %}
+          {% empty %}
+            <p class="catalog-empty">تُعرض القطع هنا عند توفرها. يمكنك التواصل بشأن تصميم خاص.</p>
+          {% endfor %}
+        </div>
+      </section>
+
+      <div class="workshop-panels shell grid">
+        <section id="about" aria-labelledby="about-title">
+          <h2 id="about-title">عن المصنع</h2>
+          <p>منذ ١٩٨٤، يعمل مصنع وربة على تشكيل الخشب الطبيعي ليصبح أثاثاً وقطعاً تواكب تفاصيل المكان. نختار الخامة والتشطيب بحسب وظيفة كل قطعة وطريقة استخدامها.</p>
+        </section>
+        <section id="commission" aria-labelledby="commission-title" tabindex="-1">
+          <h2 id="commission-title">طلب تفصيل وتصميم خاص</h2>
+          <p>أرسل لنا فكرة القطعة ومقاساتها والخامة التي تفضلها، وسيتواصل معك فريق الورشة عبر واتساب لمناقشة التصميم والتنفيذ.</p>
+          <a
+            class="store-button store-button-primary whatsapp-cta-btn w-full sm:w-auto min-h-[48px] px-4 sm:px-8 py-4 sm:py-3.5 text-base bg-[#c68a4c] hover:bg-[#b0783d] text-white font-medium rounded-full shadow-lg transition duration-300"
+            href="https://wa.me/201507155118?text={{ 'مرحباً مصنع وربة، أود طلب تصميم وتفصيل قطعة خشبية خاصة حسب الطلب.'|urlencode }}"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <svg class="whatsapp-cta-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12.04 2.5a9.42 9.42 0 0 0-8.1 14.2L2.5 21.5l4.94-1.4a9.42 9.42 0 1 0 4.6-17.6Zm0 17.2a7.78 7.78 0 0 1-3.97-1.09l-.28-.17-2.93.83.79-2.87-.18-.29a7.78 7.78 0 1 1 6.57 3.59Zm4.26-5.82c-.23-.12-1.38-.68-1.59-.76-.21-.08-.37-.12-.53.12-.16.23-.6.76-.74.92-.14.16-.27.18-.5.06a6.4 6.4 0 0 1-1.88-1.16 7.05 7.05 0 0 1-1.3-1.62c-.14-.23 0-.36.1-.48.1-.1.23-.27.35-.4.12-.14.16-.24.23-.4.08-.15.04-.3-.02-.42-.06-.12-.53-1.28-.72-1.75-.19-.46-.39-.4-.53-.4h-.46a.88.88 0 0 0-.63.3 2.67 2.67 0 0 0-.83 1.98c0 1.17.85 2.3.97 2.46.12.16 1.67 2.55 4.05 3.58.57.25 1.01.4 1.36.5.57.19 1.09.16 1.5.1.46-.07 1.38-.56 1.58-1.11.2-.54.2-1.01.14-1.11-.06-.1-.23-.16-.46-.28Z"/>
+            </svg>
+            تواصل معنا
+          </a>
+        </section>
+      </div>
+    </div>
+  </main>
+{% endblock %}
+
+{% block scripts %}
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const root = document.documentElement;
+      if (!root.classList.contains("intro-playing")) return;
+
+      const video = document.getElementById("intro-video");
+      const controls = document.getElementById("intro-controls");
+      const skipBtn = document.getElementById("skip-intro-btn");
+      const soundBtn = document.getElementById("toggle-sound-btn");
+      const soundLabel = soundBtn.querySelector("span");
+      let stallTimer;
+
+      function unlockStorefront() {
+        if (!root.classList.contains("intro-playing")) return;
+        const moveFocus = controls.contains(document.activeElement);
+        clearTimeout(stallTimer);
+        video.autoplay = false;
+        video.pause();
+        controls.hidden = true;
+        root.classList.remove("intro-playing");
+        if (moveFocus) document.getElementById("hero-title").focus({ preventScroll: true });
+      }
+
+      function watchForStall() {
+        clearTimeout(stallTimer);
+        if (!controls.hidden) stallTimer = window.setTimeout(unlockStorefront, 12000);
+      }
+
+      skipBtn.addEventListener("click", unlockStorefront);
+      soundBtn.addEventListener("click", () => { video.muted = !video.muted; });
+      video.addEventListener("volumechange", () => {
+        soundBtn.dataset.muted = String(video.muted);
+        soundLabel.textContent = video.muted ? "تشغيل الصوت" : "كتم الصوت";
+      });
+      video.addEventListener("ended", unlockStorefront);
+      video.addEventListener("error", unlockStorefront);
+      video.addEventListener("pause", unlockStorefront, { once: true });
+      video.addEventListener("waiting", watchForStall);
+      video.addEventListener("playing", () => clearTimeout(stallTimer));
+      window.addEventListener("pagehide", unlockStorefront, { once: true });
+      window.matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", (event) => {
+        if (event.matches) unlockStorefront();
+      });
+
+      controls.hidden = false;
+      video.muted = true;
+      watchForStall();
+      video.src = video.dataset.src;
+      video.play().catch(unlockStorefront);
+    });
+  </script>
+{% endblock %}

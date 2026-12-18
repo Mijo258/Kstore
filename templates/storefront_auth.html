@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}{{ auth_title }} | مصنع وربة{% endblock %}
+
+{% block extra_head %}
+  <style>
+    .auth-main { width: min(100% - 2rem, 450px); margin-block: clamp(2rem, 7vw, 5rem); margin-inline: auto; }
+    .auth-main a { color: var(--store-accent); text-decoration: underline; }
+    .auth-main a:hover { color: var(--store-button-hover); }
+    .panel { padding: clamp(1.25rem, 6vw, 2.15rem); border: 1px solid var(--store-border); border-radius: 10px; background: var(--store-surface); }
+    .panel h1 { margin: 0; margin-block-end: 1.5rem; font-size: 2.6rem; }
+    .field { margin-block-end: 1rem; }
+    label { display: block; margin-block-end: .35rem; font-size: .95rem; font-weight: 700; }
+    input:not([type="hidden"]) { display: block; width: 100%; min-height: 44px; border: 1px solid var(--store-amber); border-radius: 4px; padding-block: .5rem; padding-inline: .7rem; color: inherit; background: var(--theme-page); }
+    input[type="email"] { direction: ltr; }
+    .helptext, .errorlist { margin: 0; margin-block-start: .35rem; font-size: .8rem; }
+    .helptext ul, .errorlist { padding-inline-start: 1.2rem; }
+    .errorlist { color: var(--store-sold-out); }
+    form > .errorlist { margin-block-end: 1rem; }
+    .auth-submit { width: 100%; }
+    .alternate, .helptext { color: var(--store-muted); }
+    .alternate { margin: 0; margin-block-start: 1.25rem; }
+  </style>
+{% endblock %}
+
+{% block content %}
+  <main class="auth-main storefront-main">
+    <section class="panel" aria-labelledby="auth-title">
+      <h1 id="auth-title">{{ auth_title }}</h1>
+      <form method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for field in form %}
+          <div class="field">
+            {{ field.label_tag }}
+            {{ field }}
+            {% if field.help_text %}
+              <div class="helptext" id="{{ field.auto_id }}_helptext">{{ field.help_text|safe }}</div>
+            {% endif %}
+            {{ field.errors }}
+          </div>
+        {% endfor %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        <button class="store-button store-button-primary auth-submit" type="submit">{{ auth_title }}</button>
+      </form>
+      {% if is_registration %}
+        <p class="alternate">هل لديك حساب؟ <a href="{% url 'storefront_sign_in' %}">تسجيل الدخول</a></p>
+      {% else %}
+        <p class="alternate">ليس لديك حساب؟ <a href="{% url 'storefront_register' %}">إنشاء حساب</a></p>
+      {% endif %}
+    </section>
+  </main>
+{% endblock %}

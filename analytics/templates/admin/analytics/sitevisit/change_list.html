@@ -1,0 +1,172 @@
+{% extends "admin/change_list.html" %}
+{% load i18n %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <style>
+    .analytics-dashboard {
+      margin: 0 0 24px;
+    }
+
+    .analytics-dashboard__heading {
+      margin: 0 0 4px;
+      font-size: 1.15rem;
+      font-weight: 600;
+    }
+
+    .analytics-dashboard__hint {
+      margin: 0 0 16px;
+      color: var(--body-quiet-color, #666);
+      font-size: 0.8125rem;
+    }
+
+    .analytics-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .analytics-kpi {
+      border: 1px solid var(--hairline-color, #ddd);
+      border-radius: 10px;
+      background: var(--body-bg, #fff);
+      padding: 16px;
+    }
+
+    .analytics-kpi__label {
+      display: block;
+      color: var(--body-quiet-color, #666);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .analytics-kpi__value {
+      display: block;
+      margin-top: 6px;
+      font-size: 1.75rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .analytics-kpi__meta {
+      display: block;
+      margin-top: 4px;
+      color: var(--body-quiet-color, #666);
+      font-size: 0.75rem;
+    }
+
+    .analytics-endpoints {
+      border: 1px solid var(--hairline-color, #ddd);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--body-bg, #fff);
+    }
+
+    .analytics-endpoints h3 {
+      margin: 0;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--hairline-color, #ddd);
+      font-size: 0.875rem;
+    }
+
+    .analytics-endpoints table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .analytics-endpoints th,
+    .analytics-endpoints td {
+      padding: 9px 16px;
+      border-bottom: 1px solid var(--hairline-color, #eee);
+      text-align: left;
+      font-size: 0.8125rem;
+    }
+
+    .analytics-endpoints tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .analytics-endpoints td:last-child,
+    .analytics-endpoints th:last-child {
+      text-align: right;
+    }
+
+    .analytics-endpoints__path {
+      font-family: var(--font-family-monospace, monospace);
+      word-break: break-all;
+    }
+
+    @media (max-width: 900px) {
+      .analytics-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 520px) {
+      .analytics-kpi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+{% endblock %}
+
+{% block content %}
+  <section class="analytics-dashboard" aria-labelledby="analytics-heading">
+    <h2 class="analytics-dashboard__heading" id="analytics-heading">Traffic overview</h2>
+    <p class="analytics-dashboard__hint">
+      All-time totals. Unique visitors count distinct signed-in users plus distinct anonymous IP addresses.
+    </p>
+
+    <div class="analytics-kpi-grid">
+      <div class="analytics-kpi">
+        <span class="analytics-kpi__label">Total visits</span>
+        <span class="analytics-kpi__value">{{ analytics_stats.total_visits }}</span>
+        <span class="analytics-kpi__meta">All tracked requests</span>
+      </div>
+      <div class="analytics-kpi">
+        <span class="analytics-kpi__label">Unique visitors</span>
+        <span class="analytics-kpi__value">{{ analytics_stats.unique_visitors }}</span>
+        <span class="analytics-kpi__meta">{{ analytics_stats.unique_users }} users + anonymous IPs</span>
+      </div>
+      <div class="analytics-kpi">
+        <span class="analytics-kpi__label">Visits today</span>
+        <span class="analytics-kpi__value">{{ analytics_stats.visits_today }}</span>
+        <span class="analytics-kpi__meta">Local server date</span>
+      </div>
+      <div class="analytics-kpi">
+        <span class="analytics-kpi__label">Unique IPs</span>
+        <span class="analytics-kpi__value">{{ analytics_stats.unique_ips }}</span>
+        <span class="analytics-kpi__meta">Across all visitors</span>
+      </div>
+    </div>
+
+    <div class="analytics-endpoints">
+      <h3>Most visited endpoints</h3>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Path</th>
+            <th scope="col">Visits</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for endpoint in analytics_stats.most_visited %}
+            <tr>
+              <td class="analytics-endpoints__path">{{ endpoint.path }}</td>
+              <td>{{ endpoint.visits }}</td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="2">No requests have been tracked yet.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  {{ block.super }}
+{% endblock %}

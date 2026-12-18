@@ -1,0 +1,739 @@
+{% load static currency_tags %}<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0b2a4a">
+  <title>بوابة الدفع الإلكتروني الموحدة (بيئة تجريبية) | {{ order.order_number }}</title>
+  <style>
+    @font-face {
+      font-family: "ThmanyahSerifDisplay";
+      src: url("{% static 'fonts/thmanyahserifdisplay-Regular.woff2' %}") format("woff2"),
+           url("{% static 'fonts/thmanyahserifdisplay-Regular.otf' %}") format("opentype");
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "ThmanyahSerifDisplay";
+      src: url("{% static 'fonts/thmanyahserifdisplay-Bold.woff2' %}") format("woff2"),
+           url("{% static 'fonts/thmanyahserifdisplay-Bold.otf' %}") format("opentype");
+      font-style: normal;
+      font-weight: 700;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "ThmanyahSerifDisplay";
+      src: url("{% static 'fonts/thmanyahserifdisplay-Black.woff2' %}") format("woff2"),
+           url("{% static 'fonts/thmanyahserifdisplay-Black.otf' %}") format("opentype");
+      font-style: normal;
+      font-weight: 900;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "NaskhArabic";
+      src: url("{% static 'fonts/naskh-arabic.ttf' %}") format("truetype");
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "NaskhArabic";
+      src: url("{% static 'fonts/naskh-arabic-bold.ttf' %}") format("truetype");
+      font-style: normal;
+      font-weight: 700;
+      font-display: swap;
+    }
+
+    :root {
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --soft-line: #eef2f7;
+      --bg: #eef2f7;
+      --card: #ffffff;
+      --navy: #0b2a4a;
+      --navy-2: #0f3d5e;
+      --teal: #0f766e;
+      --teal-2: #0d9488;
+      --emerald: #059669;
+      --crimson: #b91c1c;
+      --amber: #b45309;
+      --radius: 18px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { background: var(--bg); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: "NaskhArabic", "Cairo", "Segoe UI", Tahoma, sans-serif;
+      line-height: 1.7;
+      background:
+        radial-gradient(ellipse 70% 45% at 50% -10%, rgba(15, 118, 110, .12), transparent 60%),
+        radial-gradient(ellipse 60% 40% at 100% 100%, rgba(11, 42, 74, .08), transparent 65%),
+        var(--bg);
+    }
+    button, input, select { font: inherit; }
+    h1, h2, h3, h4, h5, h6, .font-heading, .brand-title {
+      font-family: "ThmanyahSerifDisplay", "Cairo", serif;
+    }
+    .page { min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* Top bar */
+    .topbar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--line);
+      box-shadow: 0 1px 0 rgba(15, 23, 42, .02);
+    }
+    .topbar-inner {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      flex: none;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+      font-family: "ThmanyahSerifDisplay", serif;
+      font-size: 1.35rem;
+      line-height: 1;
+      background: linear-gradient(135deg, var(--navy), var(--teal));
+      box-shadow: 0 10px 22px -14px rgba(11, 42, 74, .7);
+    }
+    .brand-copy { display: grid; gap: 1px; }
+    .brand-copy strong { font-size: .98rem; line-height: 1.4; }
+    .brand-copy small {
+      color: var(--muted);
+      font-size: .7rem;
+      direction: ltr;
+      text-align: right;
+      letter-spacing: .02em;
+    }
+    .secure-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border: 1px solid #a7f3d0;
+      border-radius: 999px;
+      background: #ecfdf5;
+      color: #0f766e;
+      font-size: .74rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .secure-badge svg { width: 15px; height: 15px; flex: none; }
+
+    /* Main shell */
+    .gateway-shell {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 42px;
+      flex: 1;
+    }
+
+    .flash-stack { display: grid; gap: 8px; margin-bottom: 16px; }
+    .flash {
+      margin: 0;
+      padding: 11px 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #ffffff;
+      font-size: .84rem;
+      line-height: 1.7;
+    }
+    .flash-success { border-color: #86efac; background: #f0fdf4; color: #166534; }
+    .flash-error { border-color: #fecaca; background: #fef2f2; color: #991b1b; }
+    .flash-warning { border-color: #fde68a; background: #fffbeb; color: #92400e; }
+    .flash-info { border-color: #bae6fd; background: #f0f9ff; color: #075985; }
+
+    /* Bilingual banner */
+    .banner {
+      margin-bottom: 20px;
+      padding: 18px 22px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #ffffff;
+      box-shadow: 0 18px 45px -36px rgba(15, 23, 42, .45);
+    }
+    .banner-kicker {
+      display: inline-block;
+      margin: 0 0 8px;
+      padding: 2px 10px;
+      border: 1px solid #fde68a;
+      border-radius: 999px;
+      background: #fffbeb;
+      color: var(--amber);
+      font-size: .7rem;
+      font-weight: 700;
+    }
+    .banner h1 {
+      margin: 0;
+      font-size: clamp(1.15rem, 2.3vw, 1.5rem);
+      line-height: 1.6;
+      font-weight: 700;
+    }
+    .banner h1 .sep { color: #94a3b8; margin-inline: 4px; }
+    .banner h1 .en {
+      display: inline-block;
+      direction: ltr;
+      font-size: .82em;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    /* Two-column layout */
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+      gap: 20px;
+      align-items: start;
+    }
+    .card {
+      position: relative;
+      overflow: hidden;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--card);
+      box-shadow: 0 22px 55px -40px rgba(15, 23, 42, .5);
+    }
+    .summary-card {
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    }
+    .summary-card::after {
+      content: "SANDBOX";
+      position: absolute;
+      inset-inline-end: -8px;
+      bottom: 54px;
+      z-index: 0;
+      color: rgba(15, 23, 42, .04);
+      font-family: Arial, sans-serif;
+      font-size: 4rem;
+      font-weight: 800;
+      letter-spacing: .08em;
+      transform: rotate(-12deg);
+      pointer-events: none;
+      user-select: none;
+    }
+    .summary-card > * { position: relative; z-index: 1; }
+
+    .merchant-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .merchant-mark {
+      width: 48px;
+      height: 48px;
+      flex: none;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(198, 138, 76, .45);
+      border-radius: 14px;
+      background: #0e0906;
+      color: #e5b869;
+      font-family: "ThmanyahSerifDisplay", serif;
+      font-size: 1.5rem;
+      line-height: 1;
+    }
+    .eyebrow { margin: 0; color: var(--muted); font-size: .68rem; }
+    .merchant-head h2 { margin: 1px 0 0; font-size: 1.12rem; line-height: 1.45; }
+    .merchant-en {
+      margin: 0;
+      color: var(--muted);
+      font-size: .7rem;
+      direction: ltr;
+      text-align: right;
+    }
+
+    .summary-list { margin: 14px 0; display: grid; gap: 0; }
+    .summary-list div {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--line);
+      font-size: .84rem;
+    }
+    .summary-list dt { color: var(--muted); }
+    .summary-list dd { margin: 0; font-weight: 700; text-align: end; word-break: break-word; }
+
+    .order-lines { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 6px; }
+    .order-lines li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border: 1px solid var(--soft-line);
+      border-radius: 10px;
+      background: #f8fafc;
+      font-size: .8rem;
+    }
+    .line-title {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 700;
+    }
+    .line-meta { color: var(--muted); white-space: nowrap; }
+    .line-total { font-weight: 700; white-space: nowrap; }
+
+    .total-box {
+      display: grid;
+      gap: 2px;
+      padding: 16px;
+      border-radius: 14px;
+      color: #ffffff;
+      background: linear-gradient(135deg, var(--navy), var(--navy-2));
+      box-shadow: 0 18px 35px -24px rgba(11, 42, 74, .8);
+    }
+    .total-box .total-label { color: #cbd5e1; font-size: .76rem; }
+    .total-amount {
+      font-size: clamp(1.7rem, 4vw, 2.2rem);
+      font-weight: 800;
+      line-height: 1.25;
+    }
+    .total-box small { color: #94a3b8; font-size: .68rem; }
+    .kwd { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    /* Payment form */
+    .pay-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .pay-head h2 { margin: 0; font-size: 1.08rem; line-height: 1.4; }
+    .chip {
+      padding: 3px 9px;
+      border: 1px solid #a7f3d0;
+      border-radius: 999px;
+      background: #ecfdf5;
+      color: var(--teal);
+      font-family: Arial, sans-serif;
+      font-size: .65rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .pay-form { display: grid; gap: 14px; }
+    .field { display: grid; gap: 6px; }
+    .field label { color: #334155; font-size: .8rem; font-weight: 700; }
+    .field input,
+    .field select {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      outline: none;
+      background: #ffffff;
+      color: var(--ink);
+      font-size: .9rem;
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, .15);
+    }
+    .field input[dir="ltr"] {
+      direction: ltr;
+      text-align: left;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: .02em;
+    }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .input-wrap { position: relative; }
+    .input-wrap input { padding-left: 66px; }
+    .card-brand {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      padding: 3px 6px;
+      border: 1px solid #bfdbfe;
+      border-radius: 6px;
+      background: #eff6ff;
+      color: #0b3a67;
+      font-family: Arial, sans-serif;
+      font-size: .6rem;
+      font-weight: 800;
+      letter-spacing: .06em;
+      pointer-events: none;
+    }
+    .hint { margin: 0; color: var(--muted); font-size: .72rem; }
+    .sandbox-note {
+      margin: 0;
+      padding: 9px 11px;
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+      background: #f8fafc;
+      color: #475569;
+      font-size: .72rem;
+      line-height: 1.6;
+    }
+
+    .actions { display: grid; gap: 10px; margin-top: 2px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 50px;
+      padding: 12px 16px;
+      border: 1px solid transparent;
+      border-radius: 13px;
+      cursor: pointer;
+      font-size: .9rem;
+      font-weight: 800;
+      line-height: 1.5;
+      transition: transform .12s ease, filter .15s ease, background-color .15s ease, border-color .15s ease;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { cursor: progress; opacity: .72; }
+    .btn svg { width: 18px; height: 18px; flex: none; }
+    .btn:focus-visible { outline: 3px solid rgba(15, 118, 110, .45); outline-offset: 2px; }
+    .btn-approve {
+      color: #ffffff;
+      background: linear-gradient(135deg, var(--teal-2), var(--emerald));
+      box-shadow: 0 14px 30px -16px rgba(5, 150, 105, .7);
+    }
+    .btn-approve:hover { filter: brightness(1.05); }
+    .btn-decline {
+      color: var(--crimson);
+      border-color: #fca5a5;
+      background: #ffffff;
+    }
+    .btn-decline:hover { border-color: #ef4444; background: #fef2f2; }
+
+    .dev-notice {
+      margin: 18px 0 0;
+      padding: 10px 14px;
+      border: 1px dashed #cbd5e1;
+      border-radius: 12px;
+      background: #ffffff;
+      color: var(--muted);
+      font-size: .74rem;
+      line-height: 1.7;
+      text-align: center;
+    }
+    .gateway-footer {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: .72rem;
+    }
+    .gateway-footer a {
+      color: var(--teal);
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .gateway-footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 520px) {
+      .topbar-inner { padding: 12px 14px; }
+      .gateway-shell { padding: 18px 12px 30px; }
+      .banner { padding: 14px 16px; }
+      .card { padding: 16px; }
+      .field-row { grid-template-columns: 1fr; }
+      .summary-card::after { font-size: 3rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .btn, .field input, .field select { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">ك</span>
+          <span class="brand-copy">
+            <strong>بوابة الدفع الإلكتروني الموحدة</strong>
+            <small>Unified Payment Gateway · Sandbox</small>
+          </span>
+        </div>
+        <span class="secure-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <rect x="4.5" y="10" width="15" height="9.5" rx="2"/>
+            <path d="M8.5 10V7.4a3.5 3.5 0 0 1 7 0V10"/>
+          </svg>
+          اتصال آمن ومشفر · SSL 256-bit
+        </span>
+      </div>
+    </header>
+
+    <main class="gateway-shell">
+      {% if messages %}
+        <div class="flash-stack" role="status" aria-live="polite">
+          {% for message in messages %}
+            <p class="flash flash-{{ message.tags }}">{{ message }}</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <section class="banner" aria-labelledby="gateway-title">
+        <p class="banner-kicker">بيئة تجريبية · Sandbox Environment</p>
+        <h1 id="gateway-title">
+          بوابة الدفع الإلكتروني الموحدة (بيئة تجريبية)
+          <span class="sep" aria-hidden="true">•</span>
+          <span class="en" dir="ltr">Unified Payment Gateway (Sandbox)</span>
+        </h1>
+      </section>
+
+      <div class="layout">
+        <section class="card summary-card" aria-labelledby="merchant-title">
+          <div class="merchant-head">
+            <span class="merchant-mark" aria-hidden="true">و</span>
+            <div>
+              <p class="eyebrow">التاجر · Merchant</p>
+              <h2 id="merchant-title">مصنع وربة للأعمال الخشبية</h2>
+              <p class="merchant-en">Warba Wood Workshop</p>
+            </div>
+          </div>
+
+          <dl class="summary-list">
+            <div>
+              <dt>رقم الطلب · Order Reference</dt>
+              <dd dir="ltr">{{ order.order_number }}</dd>
+            </div>
+            <div>
+              <dt>طريقة الدفع · Payment Method</dt>
+              <dd>{{ order.get_payment_method_display }}</dd>
+            </div>
+            <div>
+              <dt>اسم العميل · Customer</dt>
+              <dd dir="auto">{{ order.full_name }}</dd>
+            </div>
+          </dl>
+
+          <ul class="order-lines" aria-label="ملخص القطع">
+            {% for item in order_items %}
+              <li>
+                <span class="line-title" dir="auto">{{ item.product_title }}</span>
+                <span class="line-meta">× {{ item.quantity }}</span>
+                <bdi class="line-total kwd" dir="ltr">{{ item.line_total|kwd_price }}</bdi>
+              </li>
+            {% empty %}
+              <li>
+                <span class="line-title">لا توجد بنود مسجلة لهذا الطلب.</span>
+              </li>
+            {% endfor %}
+          </ul>
+
+          <div class="total-box">
+            <span class="total-label">المبلغ المستحق · Total Amount Due</span>
+            <bdi class="total-amount kwd" dir="ltr">{{ order.total_price|kwd_price }}</bdi>
+            <small>دينار كويتي · KWD · 3 decimals</small>
+          </div>
+        </section>
+
+        <section class="card pay-card" aria-labelledby="payment-form-title">
+          <div class="pay-head">
+            <h2 id="payment-form-title">بيانات البطاقة المصرفية</h2>
+            <span class="chip">KNET / Debit / Credit</span>
+          </div>
+
+          <form
+            method="post"
+            action="{% url 'simulated_payment' order.order_number %}"
+            class="pay-form"
+            autocomplete="off"
+            data-gateway-form
+          >
+            {% csrf_token %}
+            <input type="hidden" name="action_type" value="" data-action-type>
+
+            <div class="field">
+              <label for="bank-select">البنك المُصدر · Issuing Bank</label>
+              <select id="bank-select" name="bank">
+                <option value="nbk">بنك الكويت الوطني NBK</option>
+                <option value="kfh">بيت التمويل الكويتي KFH</option>
+                <option value="boubyan">بنك بوبيان Boubyan</option>
+                <option value="gulf">بنك الخليج Gulf Bank</option>
+                <option value="burgan">بنك برقان Burgan</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="card-number">رقم البطاقة · Card Number</label>
+              <div class="input-wrap">
+                <input
+                  id="card-number"
+                  name="card_number"
+                  type="text"
+                  inputmode="numeric"
+                  dir="ltr"
+                  maxlength="19"
+                  value="5043 •••• •••• 1234"
+                  data-card-number
+                >
+                <span class="card-brand" aria-hidden="true">KNET</span>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="card-expiry">تاريخ الانتهاء · Expiry</label>
+                <input
+                  id="card-expiry"
+                  name="card_expiry"
+                  type="text"
+                  dir="ltr"
+                  maxlength="5"
+                  value="12/30"
+                  placeholder="MM/YY"
+                >
+              </div>
+              <div class="field">
+                <label for="card-cvv">CVV</label>
+                <input
+                  id="card-cvv"
+                  name="card_cvv"
+                  type="text"
+                  inputmode="numeric"
+                  dir="ltr"
+                  maxlength="3"
+                  value="123"
+                  placeholder="•••"
+                >
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="card-otp">رمز التحقق PIN / OTP</label>
+              <input
+                id="card-otp"
+                name="card_otp"
+                type="text"
+                inputmode="numeric"
+                dir="ltr"
+                maxlength="4"
+                value="1234"
+                placeholder="••••"
+              >
+              <p class="hint">بيئة تجريبية: أدخل أي 4 أرقام</p>
+            </div>
+
+            <p class="sandbox-note">
+              هذه الحقول للعرض التجريبي فقط؛ لا تُرسل بيانات البطاقة إلى أي بنك أو
+              شبكة دفع حقيقية.
+            </p>
+
+            <div class="actions">
+              <button type="submit" name="action_type" value="approve" class="btn btn-approve">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="m5 12.5 4.2 4.2L19 7"/>
+                </svg>
+                محاكاة نجاح الدفع (Approve Payment)
+              </button>
+
+              <button type="submit" name="action_type" value="decline" class="btn btn-decline">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9"/>
+                  <path d="m8.5 8.5 7 7m0-7-7 7"/>
+                </svg>
+                محاكاة فشل العملية أو الإلغاء (Decline / Cancel)
+              </button>
+            </div>
+          </form>
+        </section>
+      </div>
+
+      <p class="dev-notice">
+        هذه صفحة محاكاة محلية خاصة ببيئة التطوير لاختبار شبكة KNET والبطاقات
+        الائتمانية دون خصم أموال حقيقية.
+      </p>
+
+      <footer class="gateway-footer">
+        <span>© مصنع وربة للأعمال الخشبية · Warba Wood Workshop</span>
+        <a href="{% url 'home' %}">العودة إلى المتجر</a>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const cardInput = document.querySelector("[data-card-number]");
+      const maskedValue = "5043 •••• •••• 1234";
+
+      if (cardInput) {
+        cardInput.addEventListener("focus", () => {
+          if (cardInput.value.includes("•")) {
+            cardInput.value = "5043 1234 5678 1234";
+          }
+        });
+
+        cardInput.addEventListener("input", () => {
+          const digits = cardInput.value.replace(/\D/g, "").slice(0, 16);
+          cardInput.value = digits.replace(/(\d{4})(?=\d)/g, "$1 ");
+        });
+
+        cardInput.addEventListener("blur", () => {
+          if (!cardInput.value.trim()) {
+            cardInput.value = maskedValue;
+          }
+        });
+      }
+
+      const gatewayForm = document.querySelector("[data-gateway-form]");
+      if (gatewayForm) {
+        const actionField = gatewayForm.querySelector("[data-action-type]");
+        const actionButtons = gatewayForm.querySelectorAll('button[name="action_type"]');
+
+        // Enter inside a mock field must never silently trigger Approve.
+        gatewayForm.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" && event.target.matches("input, select")) {
+            event.preventDefault();
+          }
+        });
+
+        gatewayForm.addEventListener("submit", (event) => {
+          const submitter = event.submitter;
+          if (!submitter || submitter.name !== "action_type") return;
+
+          // Copy the clicked action into the hidden field before disabling
+          // both buttons, so the action survives and double-clicks cannot post.
+          if (actionField) actionField.value = submitter.value;
+          actionButtons.forEach((button) => {
+            button.disabled = true;
+          });
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

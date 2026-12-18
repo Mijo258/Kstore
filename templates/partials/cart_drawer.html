@@ -1,0 +1,154 @@
+{% load currency_tags %}
+<div
+  id="cart-drawer"
+  class="cart-drawer-root"
+  data-cart-drawer
+  data-open="false"
+  data-cart-count="{{ cart|length }}"
+  data-cart-total="{{ cart.get_total_price|kwd_raw }}"
+  data-cart-remove-url="{% url 'cart_remove' '__key__' %}"
+  data-cart-update-url="{% url 'cart_update' '__key__' %}"
+  data-product-list-url="{% url 'product_list' %}"
+  data-checkout-url="{% url 'checkout' %}"
+>
+  <button
+    type="button"
+    class="cart-drawer-scrim"
+    data-cart-close
+    aria-label="إغلاق سلة المشتريات"
+    tabindex="-1"
+  ></button>
+
+  <aside
+    class="cart-drawer-panel w-full sm:max-w-md"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="cart-drawer-title"
+    aria-describedby="cart-drawer-summary"
+    dir="rtl"
+  >
+    <header class="cart-drawer-head">
+      <h2 id="cart-drawer-title" class="cart-drawer-title">
+        سلة المشتريات
+        <span class="cart-badge-inline" data-cart-drawer-count>{{ cart|length }}</span>
+      </h2>
+      <button type="button" class="cart-drawer-close" data-cart-close aria-label="إغلاق السلة (Esc)">
+        <span aria-hidden="true">✕</span>
+      </button>
+    </header>
+
+    <div class="cart-drawer-body touch-scroll" data-cart-body>
+      {% if cart|length %}
+        <ul class="cart-lines" data-cart-lines>
+          {% for item in cart %}
+            <li class="cart-line" data-cart-line data-item-key="{{ item.key }}">
+              <div class="cart-line-media">
+                {% if item.thumbnail %}
+                  <img src="{{ item.thumbnail.url }}" alt="{{ item.product.title }}" loading="lazy" decoding="async">
+                {% else %}
+                  <span aria-hidden="true">لا صورة</span>
+                {% endif %}
+              </div>
+
+              <div class="cart-line-main">
+                <h3 class="cart-line-title">
+                  <a href="{% url 'product_detail' item.product.slug %}" class="inline-flex min-h-[44px] items-center" dir="auto">{{ item.product.title }}</a>
+                </h3>
+
+                {% if item.feature_name %}
+                  <span class="cart-feature-badge" data-cart-feature>
+                    <span aria-hidden="true">◈</span>
+                    <bdi dir="auto">{{ item.feature_name }}</bdi>
+                  </span>
+                {% endif %}
+
+                <div class="cart-line-pricing">
+                  <span class="cart-line-unit">
+                    <bdi class="kwd-price" dir="ltr" data-cart-unit>{{ item.unit_price|kwd_price }}</bdi>
+                  </span>
+                  <span class="cart-line-total">
+                    <bdi class="kwd-price" dir="ltr" data-cart-line-total>{{ item.line_total|kwd_price }}</bdi>
+                  </span>
+                </div>
+
+                <div class="cart-line-controls">
+                  <div class="cart-qty" role="group" aria-label="تعديل كمية {{ item.product.title }}">
+                    <button
+                      type="button"
+                      class="w-9 h-9 min-w-[44px] min-h-[44px] active:scale-95 touch-manipulation"
+                      data-cart-decrement
+                      data-item-key="{{ item.key }}"
+                      aria-label="إنقاص الكمية"
+                      {% if item.quantity <= 1 %}disabled{% endif %}
+                    >−</button>
+                    <output data-cart-quantity aria-live="polite">{{ item.quantity }}</output>
+                    <button
+                      type="button"
+                      class="w-9 h-9 min-w-[44px] min-h-[44px] active:scale-95 touch-manipulation"
+                      data-cart-increment
+                      data-item-key="{{ item.key }}"
+                      aria-label="زيادة الكمية"
+                      {% if item.quantity >= item.max_quantity %}disabled{% endif %}
+                    >+</button>
+                  </div>
+
+                  <button
+                    type="button"
+                    class="cart-line-remove p-2.5 min-w-[44px] min-h-[44px] active:scale-95 touch-manipulation"
+                    data-cart-remove
+                    data-item-key="{{ item.key }}"
+                    aria-label="حذف {{ item.product.title }} من السلة"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4 7h16M9 7V5h6v2m-8 0 1 13h8l1-13M10 11v6M14 11v6"/>
+                    </svg>
+                    <span>حذف</span>
+                  </button>
+                </div>
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="cart-empty" data-cart-empty>
+          <span class="cart-empty-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M6 8h12l-1.2 11.2a1.6 1.6 0 0 1-1.6 1.4H8.8a1.6 1.6 0 0 1-1.6-1.4z"/>
+              <path d="M9 8V6.2a3 3 0 0 1 6 0V8"/>
+            </svg>
+          </span>
+          <h3>سلتك فارغة حالياً</h3>
+          <p>تصفّح مجموعاتنا الخشبية واختر قطعة تناسب مساحتك.</p>
+          <a class="cart-button cart-button-primary" href="{% url 'product_list' %}">تصفح المنتجات</a>
+        </div>
+      {% endif %}
+    </div>
+
+    <footer
+      class="cart-drawer-foot pb-[calc(env(safe-area-inset-bottom)+1rem)] p-4 bg-[#1a120c]/95 dark:bg-[#1a120c]/95 backdrop-blur-md border-t border-[#c68a4c]/20"
+      data-cart-footer
+      {% if not cart|length %}hidden{% endif %}
+    >
+      <div class="cart-summary" id="cart-drawer-summary">
+        <div class="cart-summary-row">
+          <span>المجموع الفرعي</span>
+          <bdi class="kwd-price" dir="ltr" data-cart-subtotal>{{ cart.get_total_price|kwd_price }}</bdi>
+        </div>
+        <div class="cart-summary-row is-total">
+          <span>الإجمالي</span>
+          <bdi class="kwd-price" dir="ltr" data-cart-total-display>{{ cart.get_total_price|kwd_price }}</bdi>
+        </div>
+      </div>
+      <p class="cart-note">الأسعار تشمل ضريبة القيمة المضافة. تُحتسب الشحن في صفحة الدفع.</p>
+      <div class="cart-actions">
+        <a
+          class="cart-button cart-button-primary"
+          href="{% url 'checkout' %}"
+          data-cart-checkout
+          {% if not cart|length %}aria-disabled="true" tabindex="-1"{% endif %}
+        >الذهاب للدفع</a>
+        <button type="button" class="cart-button" data-cart-close>متابعة التسوق</button>
+      </div>
+    </footer>
+  </aside>
+</div>

@@ -1,0 +1,288 @@
+{% extends "admin/base_site.html" %}
+{% load currency_tags l10n log %}
+
+{% block bodyclass %}{{ block.super }} gd-dashboard{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+
+{% block content %}
+  {% if metrics.orders or "visits" in metrics %}
+    <section class="gd-overview" aria-label="مؤشرات المتجر">
+      {% if metrics.orders %}
+        <section class="gd-panel gd-revenue" aria-labelledby="gd-revenue-title">
+          <div class="gd-panel-heading">
+            <h2 id="gd-revenue-title">إجمالي الإيرادات المحصلة</h2>
+            <span class="gd-tag" dir="ltr">KWD</span>
+          </div>
+          <strong class="gd-amount"><bdi dir="ltr">{{ total_paid_revenue|kwd_price }}</bdi></strong>
+          <p class="gd-muted">المبالغ المدفوعة فعلياً عبر المتجر</p>
+          <div class="gd-average">
+            <span>متوسط قيمة الطلب</span>
+            <bdi dir="ltr">{{ metrics.orders.average_order|kwd_price }}</bdi>
+          </div>
+          <p class="gd-muted gd-total-value">
+            قيمة جميع الطلبات المسجّلة:
+            <bdi dir="ltr">{{ metrics.orders.total_revenue|kwd_price }}</bdi>
+          </p>
+        </section>
+
+        <div class="gd-stat-stack">
+          <section class="gd-panel gd-stat gd-cod" aria-labelledby="gd-cod-title">
+            <h2 id="gd-cod-title">مبالغ قيد التحصيل</h2>
+            <strong><bdi dir="ltr">{{ pending_cod_revenue|kwd_price }}</bdi></strong>
+            <p class="gd-muted">الدفع عند الاستلام المتوقع</p>
+          </section>
+
+          <section class="gd-panel gd-stat gd-queue" aria-labelledby="gd-queue-title">
+            <h2 id="gd-queue-title">قيد التنفيذ بالورشة</h2>
+            <strong>{{ crafting_queue_count }}</strong>
+            <p class="gd-muted">طلبات على طاولات النجارة</p>
+          </section>
+
+          <section class="gd-panel gd-stat gd-orders" aria-labelledby="gd-orders-title">
+            <h2 id="gd-orders-title">إجمالي الطلبات</h2>
+            <strong>{{ total_orders_count }}</strong>
+            <dl>
+              <div><dt>مكتملة</dt><dd>{{ metrics.orders.completed_orders }}</dd></div>
+              <div><dt>نشطة</dt><dd>{{ metrics.orders.active_orders }}</dd></div>
+            </dl>
+          </section>
+        </div>
+      {% endif %}
+
+      {% if metrics.revenue_chart %}
+        <section class="gd-panel gd-trend" aria-labelledby="gd-trend-heading">
+          <div class="gd-panel-heading">
+            <h2 id="gd-trend-heading">اتجاه الإيرادات — آخر ٣٠ يوماً</h2>
+            <span class="gd-tag" dir="ltr">KWD</span>
+          </div>
+          <p class="gd-muted gd-trend-summary">
+            إجمالي آخر ٣٠ يوماً:
+            <bdi dir="ltr">{{ metrics.revenue_chart.total|kwd_price }}</bdi>
+            · أعلى يوم:
+            <bdi dir="ltr">{{ metrics.revenue_chart.peak|kwd_price }}</bdi>
+          </p>
+          <figure class="gd-chart">
+            <svg viewBox="0 0 560 150" role="img" aria-labelledby="gd-chart-title">
+              <title id="gd-chart-title">إيرادات الطلبات اليومية بالدينار الكويتي لآخر ٣٠ يوماً</title>
+              <defs>
+                <linearGradient id="gd-area-fill" x1="0%" x2="0%" y1="0%" y2="100%">
+                  <stop offset="0%" stop-color="currentColor" stop-opacity=".37"/>
+                  <stop offset="100%" stop-color="currentColor" stop-opacity=".05"/>
+                </linearGradient>
+              </defs>
+              <path class="gd-chart-grid" d="M20 22H540 M20 78H540 M20 134H540"/>
+              <polygon points="{{ metrics.revenue_chart.area }}" fill="url(#gd-area-fill)"/>
+              <polyline class="gd-chart-line" points="{{ metrics.revenue_chart.points }}"/>
+              {% for period in metrics.revenue_chart.periods %}
+                <circle cx="{{ period.x|unlocalize }}" cy="{{ period.y|unlocalize }}" r="3">
+                  <title>{{ period.date|date:"Y/m/d" }} · {{ period.total|kwd_price }}</title>
+                </circle>
+              {% endfor %}
+            </svg>
+            <figcaption class="gd-months" aria-hidden="true">
+              {% for label in revenue_axis %}
+                {% if forloop.counter0|divisibleby:5 or forloop.last %}<bdi>{{ label }}</bdi>{% endif %}
+              {% endfor %}
+            </figcaption>
+          </figure>
+          <details class="gd-trend-data">
+            <summary>قيم آخر ٣٠ يوماً</summary>
+            <table>
+              <thead class="visually-hidden">
+                <tr><th scope="col">التاريخ</th><th scope="col">الإيرادات</th></tr>
+              </thead>
+              <tbody>
+                {% for period in metrics.revenue_chart.periods %}
+                  <tr>
+                    <th scope="row">{{ period.date|date:"Y/m/d" }}</th>
+                    <td><bdi dir="ltr">{{ period.total|kwd_price }}</bdi></td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </details>
+        </section>
+      {% endif %}
+    </section>
+
+    <section class="gd-kpi-row" aria-label="ملخص سريع للطلبات والزيارات">
+      {% if metrics.orders %}
+        <div class="gd-panel gd-kpi">
+          <span class="gd-kpi-label">تم التأكيد</span>
+          <strong>{{ confirmed_orders_count }}</strong>
+        </div>
+        <div class="gd-panel gd-kpi">
+          <span class="gd-kpi-label">تجهيز الأخشاب</span>
+          <strong>{{ wood_prep_count }}</strong>
+        </div>
+        <div class="gd-panel gd-kpi">
+          <span class="gd-kpi-label">أعمال النجارة</span>
+          <strong>{{ carpentry_count }}</strong>
+        </div>
+        <div class="gd-panel gd-kpi">
+          <span class="gd-kpi-label">التشطيب والدهان</span>
+          <strong>{{ varnishing_count }}</strong>
+        </div>
+        <div class="gd-panel gd-kpi">
+          <span class="gd-kpi-label">الفحص والتغليف</span>
+          <strong>{{ quality_packing_count }}</strong>
+        </div>
+        <div class="gd-panel gd-kpi">
+          <span class="gd-kpi-label">جدولة التوصيل</span>
+          <strong>{{ delivery_scheduled_count }}</strong>
+        </div>
+        <div class="gd-panel gd-kpi">
+          <span class="gd-kpi-label">خرجت للتوصيل</span>
+          <strong>{{ out_for_delivery_count }}</strong>
+        </div>
+        <div class="gd-panel gd-kpi">
+          <span class="gd-kpi-label">تم تسليمها</span>
+          <strong>{{ delivered_orders_count }}</strong>
+        </div>
+        <div class="gd-panel gd-kpi">
+          <span class="gd-kpi-label">ملغاة</span>
+          <strong>{{ cancelled_orders_count }}</strong>
+        </div>
+        <div class="gd-panel gd-kpi">
+          <span class="gd-kpi-label">طلبات مدفوعة</span>
+          <strong>{{ paid_orders_count }}</strong>
+        </div>
+        <div class="gd-panel gd-kpi">
+          <span class="gd-kpi-label">COD قيد التحصيل</span>
+          <strong>{{ pending_cod_orders_count }}</strong>
+        </div>
+      {% endif %}
+      {% if "visits" in metrics %}
+        <div class="gd-panel gd-kpi">
+          <span class="gd-kpi-label">زيارات الموقع</span>
+          <strong>{{ metrics.visits }}</strong>
+        </div>
+        {% if metrics.traffic %}
+          <div class="gd-panel gd-kpi">
+            <span class="gd-kpi-label">عناوين IP فريدة</span>
+            <strong>{{ metrics.traffic.unique_ips }}</strong>
+          </div>
+        {% endif %}
+      {% endif %}
+    </section>
+  {% endif %}
+
+  <div class="gd-workspace">
+    <section class="gd-operations" aria-labelledby="gd-operations-heading">
+      <h2 id="gd-operations-heading">إدارة المتجر</h2>
+      <div class="gd-app-grid">
+        {% for app in app_list %}
+          <section class="gd-panel gd-app app-{{ app.app_label }}" aria-labelledby="gd-app-{{ app.app_label }}">
+            <h3 class="gd-app-name" id="gd-app-{{ app.app_label }}"><a href="{{ app.app_url }}">{{ app.name }}</a></h3>
+            <ul class="gd-model-list">
+              {% for model in app.models %}
+                {% with model_name=model.object_name|lower %}
+                  <li class="gd-model model-{{ model_name }}{% if app.app_label == 'store' and model_name == 'order' %} gd-model-orders{% endif %}">
+                    <div class="gd-model-name">
+                      <span id="gd-model-{{ app.app_label }}-{{ model_name }}">
+                        {% if model.admin_url %}<a href="{{ model.admin_url }}">{{ model.name }}</a>{% else %}{{ model.name }}{% endif %}
+                      </span>
+                      {% if app.app_label == "accounts" and model_name == "customuser" and "users" in metrics %}
+                        <span class="gd-tag" aria-label="عدد المستخدمين">{{ metrics.users }}</span>
+                      {% elif app.app_label == "store" and model_name == "order" and metrics.orders %}
+                        <span class="gd-tag gd-tag-amber">{{ total_orders_count }} طلب</span>
+                        <a class="gd-tag" href="{{ model.admin_url }}?status=wood_prep">تجهيز الأخشاب: {{ wood_prep_count }}</a>
+                        <a class="gd-tag" href="{{ model.admin_url }}?status=carpentry">أعمال النجارة: {{ carpentry_count }}</a>
+                        <a class="gd-tag" href="{{ model.admin_url }}?payment_status=pending">بانتظار الدفع: {{ pending_payment_orders_count }}</a>
+                      {% elif app.app_label == "store" and model_name == "order" %}
+                        <span class="gd-tag gd-tag-amber">الطلبات</span>
+                      {% elif app.app_label == "store" and model_name == "orderitem" %}
+                        <span class="gd-tag gd-tag-amber">البنود</span>
+                      {% elif app.app_label == "analytics" and model_name == "sitevisit" and "visits" in metrics %}
+                        <span class="gd-tag" aria-label="عدد الزيارات">{{ metrics.visits }}</span>
+                      {% endif %}
+                    </div>
+                    <div class="gd-model-actions">
+                      {% if model.admin_url %}
+                        <a class="gd-action" href="{{ model.admin_url }}" aria-describedby="gd-model-{{ app.app_label }}-{{ model_name }}">{% if model.view_only %}استعراض{% else %}تعديل{% endif %}</a>
+                      {% endif %}
+                      {% if model.add_url %}
+                        <a class="gd-action gd-action-add" href="{{ model.add_url }}" aria-describedby="gd-model-{{ app.app_label }}-{{ model_name }}"><span aria-hidden="true">+</span> أضف</a>
+                      {% endif %}
+                    </div>
+                  </li>
+                {% endwith %}
+              {% endfor %}
+            </ul>
+          </section>
+        {% empty %}
+          <p class="gd-panel gd-empty">لا توجد نماذج متاحة لحسابك.</p>
+        {% endfor %}
+      </div>
+    </section>
+
+    <aside class="gd-side-stack">
+      {% if recent_orders %}
+        <section class="gd-panel gd-recent" aria-labelledby="gd-recent-heading">
+          <div class="gd-panel-heading">
+            <h2 id="gd-recent-heading">أحدث الطلبات</h2>
+            <a class="gd-tag" href="{% url 'admin:store_order_changelist' %}">عرض الكل</a>
+          </div>
+          <ol class="gd-recent-list">
+            {% for order in recent_orders %}
+              <li>
+                <div class="gd-recent-main">
+                  <a class="gd-recent-customer" href="{% url 'admin:store_order_change' order.pk %}">
+                    <bdi>{{ order.full_name }}</bdi>
+                  </a>
+                  <span class="gd-recent-ref" dir="ltr">{{ order.order_number }}</span>
+                </div>
+                <div class="gd-recent-side">
+                  <bdi class="gd-recent-total" dir="ltr">{{ order.total_price|kwd_price }}</bdi>
+                  {% if order.status == 'cancelled' %}
+                    <span class="gd-status" data-state="coral">{{ order.get_status_display }}</span>
+                  {% elif order.status == 'delivered' %}
+                    <span class="gd-status" data-state="teal">{{ order.get_status_display }}</span>
+                  {% else %}
+                    <span class="gd-status" data-state="ochre">{{ order.get_status_display }}</span>
+                  {% endif %}
+                </div>
+              </li>
+            {% endfor %}
+          </ol>
+        </section>
+      {% endif %}
+
+      <section class="gd-panel gd-activity" aria-labelledby="gd-activity-heading">
+        <h2 id="gd-activity-heading">آخر الإجراءات</h2>
+        {% if user.is_superuser %}
+          {% get_admin_log 10 as admin_log %}
+        {% else %}
+          {% get_admin_log 10 as admin_log for_user user %}
+        {% endif %}
+        <ol class="gd-log">
+          {% for entry in admin_log %}
+            <li>
+              {% if entry.is_addition %}
+                <span class="gd-status" data-state="teal"><span aria-hidden="true">+</span> إضافة</span>
+              {% elif entry.is_change %}
+                <span class="gd-status" data-state="ochre">تعديل</span>
+              {% elif entry.is_deletion %}
+                <span class="gd-status" data-state="coral">حذف</span>
+              {% endif %}
+              <div class="gd-log-body">
+                {% if entry.is_deletion or not entry.get_admin_url %}
+                  <bdi>{{ entry.object_repr }}</bdi>
+                {% else %}
+                  <a href="{{ entry.get_admin_url }}"><bdi>{{ entry.object_repr }}</bdi></a>
+                {% endif %}
+                <div class="gd-log-meta">
+                  <bdi>{{ entry.user.get_username }}</bdi>
+                  <time datetime="{{ entry.action_time|date:'c' }}">{{ entry.action_time|date:"j M Y، H:i" }}</time>
+                </div>
+              </div>
+            </li>
+          {% empty %}
+            <li class="gd-muted">لا توجد إجراءات مسجّلة.</li>
+          {% endfor %}
+        </ol>
+      </section>
+    </aside>
+  </div>
+{% endblock %}

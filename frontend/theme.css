@@ -1,0 +1,91 @@
+@layer base {
+  :root {
+    color-scheme: light;
+    --theme-page: #fcfaf7;
+    --theme-focus: #8c5e34;
+    --theme-toggle-ink: #6b4220;
+    --theme-toggle-border: rgb(140 94 52 / .35);
+    --theme-toggle-bg: rgb(243 238 231 / .82);
+    --theme-toggle-hover: #efe4d6;
+    --storefront-font: "NaskhArabic", "Cairo", system-ui, sans-serif;
+  }
+
+  :root.dark {
+    color-scheme: dark;
+    --theme-page: #0e0906;
+    --theme-focus: #e5b869;
+    --theme-toggle-ink: #e5b869;
+    --theme-toggle-border: rgb(198 138 76 / .38);
+    --theme-toggle-bg: rgb(26 18 12 / .68);
+    --theme-toggle-hover: rgb(198 138 76 / .18);
+  }
+}
+
+@tailwind base;
+@tailwind utilities;
+
+button.kstore-theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: 44px;
+  block-size: 44px;
+  box-sizing: border-box;
+  padding: 0;
+  border: 1px solid var(--theme-toggle-border);
+  border-radius: 50%;
+  background: var(--theme-toggle-bg);
+  color: var(--theme-toggle-ink);
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+button.kstore-theme-toggle:hover { background-color: var(--theme-toggle-hover); }
+button.kstore-theme-toggle:focus-visible { outline: 2px solid var(--theme-focus); outline-offset: 3px; }
+.kstore-theme-toggle svg { display: block; inline-size: 20px; block-size: 20px; }
+.kstore-theme-toggle [data-theme-icon="sun"],
+.dark .kstore-theme-toggle [data-theme-icon="moon"] { display: none; }
+.dark .kstore-theme-toggle [data-theme-icon="sun"] { display: block; }
+:root:not([data-theme]) .kstore-theme-toggle { display: none; }
+
+.drf-theme .drf-theme-control { padding-block: 3px; }
+
+.dark .drf-theme {
+  --drf-surface: #1f2937;
+  --drf-border: #4b5563;
+  --drf-ink: #f3f4f6;
+  --drf-muted: #cbd5e1;
+  --drf-link: #a5cdfd;
+  background: var(--theme-page);
+  color: var(--drf-ink);
+}
+
+.dark .drf-theme a { color: var(--drf-link); }
+.dark .drf-theme a:hover { color: #dbeafe; }
+.dark .drf-theme .navbar { background: #0f172a; }
+
+.dark .drf-theme :is(.breadcrumb, .prettyprint, .well, .modal-content, .dropdown-menu, .pagination a, .pagination span, .btn-default) {
+  border-color: var(--drf-border);
+  background: var(--drf-surface);
+  color: var(--drf-ink);
+}
+
+.dark .drf-theme :is(.btn-primary, .btn-danger) { color: #fff; }
+.dark .drf-theme :is(.breadcrumb > .active, .help-block, .text-muted) { color: var(--drf-muted); }
+
+.dark .drf-theme :is(.nav-tabs > .active > a, .dropdown-menu > li > a:hover, .dropdown-menu > li > a:focus, .pagination > .active > a, .pagination a:hover, .btn-default:hover) {
+  border-color: var(--drf-border);
+  background: #374151;
+  color: var(--drf-ink);
+}
+
+.dark .drf-theme :is(.form-control, code) {
+  border-color: var(--drf-border);
+  background: #0f172a;
+  color: var(--drf-ink);
+}
+
+.dark .drf-theme :is(.has-error .help-block, .has-error .control-label, .fun) { color: #fda4af; }
+.dark .drf-theme :is(.pln, .pun, .opn, .clo, .com) { color: var(--drf-muted); }
+.dark .drf-theme :is(.lit, .kwd, .tag) { color: var(--drf-link); }
+.dark .drf-theme :is(.str, .atv, .typ, .atn, .dec, .var) { color: #a7f3d0; }

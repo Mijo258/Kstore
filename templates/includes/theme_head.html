@@ -1,0 +1,65 @@
+<script>
+  (() => {
+    const root = document.documentElement;
+    const key = "theme";
+    const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    let storage;
+
+    function explicitTheme(value) {
+      return value === "dark" || value === "light" ? value : null;
+    }
+
+    function readPreference() {
+      try {
+        storage = window.localStorage;
+        return explicitTheme(storage.getItem(key));
+      } catch {
+        return null;
+      }
+    }
+
+    let preference = readPreference();
+
+    function applyTheme() {
+      const mode = preference ?? (systemTheme.matches ? "dark" : "light");
+      const dark = mode === "dark";
+      root.classList.toggle("dark", dark);
+      root.dataset.theme = mode;
+      themeColor?.setAttribute("content", dark ? "#111827" : "#faf8f2");
+      for (const toggle of document.querySelectorAll("[data-theme-toggle]")) {
+        toggle.setAttribute("aria-pressed", String(dark));
+      }
+    }
+
+    applyTheme();
+    document.addEventListener("DOMContentLoaded", applyTheme, { once: true });
+
+    document.addEventListener("click", (event) => {
+      if (!event.target.closest("[data-theme-toggle]")) return;
+      preference = root.classList.contains("dark") ? "light" : "dark";
+      applyTheme();
+      try {
+        storage?.setItem(key, preference);
+      } catch {
+        // The current page can still switch themes when storage is blocked.
+      }
+    });
+
+    systemTheme.addEventListener("change", () => {
+      if (preference === null) applyTheme();
+    });
+
+    window.addEventListener("storage", (event) => {
+      if (event.storageArea !== storage || (event.key !== key && event.key !== null)) return;
+      preference = readPreference();
+      applyTheme();
+    });
+
+    window.addEventListener("pageshow", (event) => {
+      if (!event.persisted) return;
+      preference = readPreference();
+      applyTheme();
+    });
+  })();
+</script>
