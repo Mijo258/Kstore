@@ -1,16 +1,14 @@
 """
 Django settings for the Kstore marketplace backend.
 
-Configuration is environment-driven. Development defaults are safe for a local
-MySQL install; production deployments must override the secret key, debug flag,
-hosts, CORS origins, and database credentials.
+Local development defaults target a local MySQL install and dynamic Django
+static file serving. Override secrets and environment-specific values as needed.
 """
 
 import mimetypes
 import os
 from datetime import timedelta
 from pathlib import Path
-import dj_database_url
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -31,15 +29,9 @@ SECRET_KEY = os.environ.get(
     "DJANGO_SECRET_KEY",
     "django-insecure-lxrj6qr#%ggp@-8&x06i3zyla8zq+cmcq2n3dhd9fc*c8iu#a&",
 )
-DEBUG = env_bool("DJANGO_DEBUG", True)
+DEBUG = True
 
-ALLOWED_HOSTS = ['*']  # Render assigns a dynamic .onrender.com subdomain
-RENDER_EXTERNAL_HOSTNAME = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
-if RENDER_EXTERNAL_HOSTNAME:
-    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
-
-if DEBUG and "testserver" not in ALLOWED_HOSTS:
-    ALLOWED_HOSTS.append("testserver")
+ALLOWED_HOSTS = ['127.0.0.1', 'localhost', '*']
 
 INSTALLED_APPS = [
     "Kstore.admin_site.WarbaAdminConfig",
@@ -57,7 +49,6 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
-    'whitenoise.middleware.WhiteNoiseMiddleware',
     "corsheaders.middleware.CorsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",
@@ -91,20 +82,8 @@ TEMPLATES = [
 WSGI_APPLICATION = "Kstore.wsgi.application"
 ASGI_APPLICATION = "Kstore.asgi.application"
 
-# MySQL is the supported production database. Override every value through the
-# environment in deployment; the defaults target a local development server.
-DATABASE_URL = os.environ.get('DATABASE_URL')
-if DATABASE_URL:
-    DATABASES = {
-        'default': dj_database_url.config(
-            default=DATABASE_URL,
-            conn_max_age=600,
-            engine='django.db.backends.mysql'
-        )
-    }
-else:
-    # Local fallback
-    DATABASES = {
+# Local MySQL development database.
+DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.mysql",
         "NAME": os.environ.get("DB_NAME", "kstore_db"),
@@ -152,25 +131,21 @@ mimetypes.add_type("image/webp", ".webp")
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_DIRS = [BASE_DIR / "static"]
-STATICFILES_STORAGE = 'whitenoise.storage.CompressedStaticFilesStorage'
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 TEST_MEDIA_URL = "/test-media/"
 TEST_MEDIA_ROOT = BASE_DIR / "test"
 WARBA_COMMISSION_EMAIL = os.environ.get("WARBA_COMMISSION_EMAIL", "").strip()
 
-# Transactional email identity. Local development logs invoices to the terminal
-# through the console backend; switch EMAIL_BACKEND to
-# "django.core.mail.backends.smtp.EmailBackend" and configure EMAIL_HOST,
-# EMAIL_PORT, EMAIL_HOST_USER, EMAIL_HOST_PASSWORD, and EMAIL_USE_TLS in
-# production.
+# Local development logs transactional invoices to the terminal. For SMTP in a
+# deployed environment, set DJANGO_EMAIL_BACKEND and the EMAIL_* variables.
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 DEFAULT_FROM_EMAIL = "مصنع وربة للأعمال الخشبية <mijogiddo@gmail.com>"
 SERVER_EMAIL = "mijogiddo@gmail.com"
 EMAIL_HOST = 'smtp.gmail.com'
 EMAIL_PORT = 587
 EMAIL_HOST_USER = 'mijogiddo@gmail.com'
-EMAIL_HOST_PASSWORD = 'bhcn xzdc grma smqs' 
+EMAIL_HOST_PASSWORD = 'bhcn xzdc grma smqs'
 EMAIL_USE_TLS = True
 
 FILE_UPLOAD_PERMISSIONS = 0o644
@@ -244,10 +219,6 @@ CORS_ALLOWED_ORIGINS = env_list(
     ),
 )
 CORS_ALLOW_CREDENTIALS = True
-
-CSRF_TRUSTED_ORIGINS = [
-    'https://*.onrender.com',
-]
 
 USE_X_FORWARDED_HOST = env_bool("USE_X_FORWARDED_HOST", False)
 
